@@ -67,8 +67,8 @@ main{padding-block:10px 24px}
 <p class="small" id="note">動画は準備中です。かわりにデモ音が鳴ります。</p>
 <p id="pos"></p><div class="time" id="secs"><i id="head"></i></div>
 <div class="play"><button id="prev" aria-label="前の曲"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button class="go" id="play">再生</button><button id="next" aria-label="次の曲"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div>
-<div class="opt"><b>速さ<output id="rateo" hidden></output></b><div class="seg" id="rates"></div><input id="rate" type="range" min="50" max="125" step="5" aria-label="速さ"><b>くり返し</b><button id="loop" aria-pressed="false">この区間をくり返す</button></div>
-<div id="real"><div class="opt"><b>好きな所</b><div class="seg"><button id="from">ここから</button><button id="to">ここまで</button><button id="clr">解除</button></div></div><p class="small" id="rng"></p>
+<div class="opt"><b>速さ<output id="rateo" hidden></output></b><div class="seg" id="rates"></div><input id="rate" type="range" min="50" max="125" step="5" aria-label="速さ"></div>
+<div id="real"><div class="opt"><b>くり返し</b><div class="seg"><button id="from">ここから</button><button id="to">ここまで</button><button id="clr">解除</button></div></div><p class="small" id="rng"></p>
 <details><summary>編集部用：区間の位置を登録する</summary><div class="row"><button class="go" id="mark">いまの位置を、この区間の頭にする</button><button id="copy">登録内容をコピー</button></div><div class="row" style="margin:8px 0"><b id="fixo"></b><button data-n="-.1">−0.1秒</button><button data-n=".1">＋0.1秒</button><button data-n="0">全部を仮の位置に戻す</button></div><p>区間名を選び、動画をその頭まで進めて、赤いボタンを押します。登録するまでは6等分の仮の位置です。</p></details></div></div>
 <div class="card book"><h2>収載曲</h2><p id="count"></p><div class="meter"><i id="bar"></i></div><div class="seg" id="filt"><button data-f="all">すべて</button><button data-f="todo">これから</button><button data-f="done">弾けた</button></div><ul id="list"></ul></div>
 </section>
@@ -209,7 +209,6 @@ $('#secs').insertAdjacentHTML('beforeend',SEC.map((s,i)=>`<button data-i="${i}" 
 const secs=()=>{$$('#secs button').forEach((b,i)=>b.classList.toggle('in',i===sec));tools()};
 $$('#secs button').forEach((b,i)=>b.onclick=()=>{sec=i;if(A()){from=to=null;secs();seek(at(i));return}pos=i*32;secs();if(pl.on)playAt(pos)});
 $('#play').onclick=()=>A()?au.paused?playA():pause():pl.on?pause():playAt(Math.floor(pos)%TOT);
-$('#loop').onclick=e=>{loop=!loop;e.currentTarget.setAttribute('aria-pressed',loop)};
 const showRate=r=>{$('#rate').value=r;$('#rateo').textContent=r+'%';$$('#rates button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==r))};
 const rate=r=>{S.rate=+r;au.playbackRate=S.rate/100;showRate(S.rate);save()};
 function drawRates(v){$('#rates').innerHTML=v.map(r=>`<button data-r="${r}">${r}%</button>`).join('');if(A()&&!v.includes(S.rate))S.rate=v.reduce((a,b)=>Math.abs(b-S.rate)<Math.abs(a-S.rate)?b:a,100);showRate(S.rate)}
