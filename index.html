@@ -1,96 +1,103 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf5bf">
 <title>ウクレレ練習ルーム</title>
-<meta name="claude:search" content="ウクレレ曲集とセットで使う練習用Webアプリの試作。34曲の曲別プレーヤー（1曲はYouTube動画つき、速度変更・区間リピート・頭出し）、マイク対応チューナー、音が出るコード辞典168種、メトロノームとコードチェンジ練習、弾けた記録がある。黄色い地にコアウッドのウクレレを描いた明るい画面。ukulele practice app, tuner, chord dictionary, metronome.">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2a1230);--ink:light-dark(#2f1238,#fff1c9);--card:light-dark(#fff,#3b1d43);--soft:light-dark(#fff0b8,#4b2954);--hot:light-dark(#d92b2b,#ff7a66);--onhot:light-dark(#fff,#2a1230);--line:light-dark(#2f123833,#fff1c933);--ok:light-dark(#0b7a5b,#6fe0b8)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--ink:#26407a;--sky:#67baea;--pale:#e4f3fc;--org:#fa9f19;--hot:#e0303c;--onhot:#fff;--ok:#7fc241;--line:#26407a24;--card:#fff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;padding-bottom:84px}
-main,.top{max-width:1080px;margin:auto;padding-inline:16px}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,6vw,44px);font-weight:900;line-height:1.1}h2{font-size:26px;font-weight:900;line-height:1.2}
-button{font:inherit;font-weight:700;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;min-height:44px;padding:6px 14px;cursor:pointer}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button.go{background:var(--hot);color:var(--onhot);border-color:var(--hot)}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+body{margin:0;color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;padding-bottom:96px;background:radial-gradient(420px 260px at 88% 150px,#f8ef7a,#f8ef7a00),radial-gradient(300px 200px at 8% 260px,#d9f0d8,#d9f0d800),linear-gradient(#faf5bf,#fdfbe6 420px,#fff 900px) no-repeat #fff}
+main,.top{max-width:1060px;margin:auto;padding-inline:16px}
+h1,h2,h3,p,ul{margin:0}h2{font-size:25px;font-weight:900;line-height:1.25}h3{font-size:18px;font-weight:900}
+button{font:inherit;font-weight:700;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:99px;min-height:44px;padding:4px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.go{background:var(--hot);color:#fff;border-color:var(--hot)}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
 input[type=range]{width:100%;height:44px;accent-color:var(--hot)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.card{background:var(--card);border-radius:22px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.card{background:#fff;border-radius:26px;padding:18px;box-shadow:0 6px 28px #26407a17}
 .small{font-size:14px}[hidden]{display:none!important}
+.seg{display:flex;background:var(--pale);border-radius:99px;padding:4px}.seg button{flex:1;border:0;background:none;padding:0 6px;white-space:nowrap}.seg button[aria-pressed=true]{background:#fff;color:var(--hot);box-shadow:0 2px 8px #26407a26}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-.top{padding-top:22px}.top svg{display:block;width:100%;height:auto;margin-top:6px}
+.top{padding-top:20px}h1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;line-height:1}h1 svg{height:54px;width:auto}
+h1 span{display:flex;color:#ef404a;font-size:29px;font-weight:900}h1 i{font-style:normal}h1 i:nth-child(odd){transform:translateY(-3px) rotate(-5deg)}h1 i:nth-child(even){transform:translateY(3px) rotate(4deg)}
+.uku{display:block;width:100%;height:auto;margin:4px 0 -6px}@media(min-width:761px){.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:36px;align-items:center}}
 .str{cursor:pointer}.str.on line.s{animation:v .5s}@keyframes v{0%,40%{transform:translateY(2.5px)}20%,60%{transform:translateY(-2.5px)}100%{transform:none}}
 </style>
-<header class="top"><h1>ウクレレ練習ルーム</h1><p>本を開いて、弦をはじいて、さあ1曲。</p>
-<svg viewBox="0 0 1000 235" role="img" aria-label="ウクレレ。弦をさわると音が出ます">
-<defs><linearGradient id="koa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98a3d"/><stop offset="1" stop-color="#a9531f"/></linearGradient><clipPath id="bd"><path d="M-40 118C-40 20 60 4 130 18C190 30 205 52 250 44C300 34 370 34 372 118C370 202 300 202 250 192C205 184 190 206 130 218C60 232-40 216-40 118Z"/></clipPath></defs>
-<path d="M-40 126C-40 28 60 12 130 26C190 38 205 60 250 52C300 42 370 42 372 126C370 210 300 210 250 200C205 192 190 214 130 226C60 240-40 224-40 126Z" fill="#2f1238" opacity=".22"/>
-<g clip-path="url(#bd)"><rect x="-50" width="430" height="240" fill="url(#koa)"/><path d="M-50 60C80 40 220 90 390 60M-50 90C90 78 220 112 390 92M-50 160C100 176 230 140 390 168M-50 190C110 204 240 170 390 196" fill="none" stroke="#7d3814" stroke-width="2" opacity=".45"/><path d="M-50 240V170C100 240 260 200 390 150V240Z" fill="#6b2d10" opacity=".25"/></g>
-<circle cx="268" cy="118" r="45" fill="#ffe9b0"/><circle cx="268" cy="118" r="38" fill="#2b0f12"/>
-<rect x="66" y="74" width="22" height="88" rx="5" fill="#4a1d0e"/><rect x="77" y="80" width="4" height="76" fill="#fff1d6"/>
-<path d="M330 88H842V148H330Z" fill="#43190f"/><path d="M330 142H842V148H330Z" fill="#220a08"/>
-<g id="frets"></g><rect x="840" y="86" width="7" height="64" fill="#fff1d6"/>
-<path d="M847 88C870 80 880 66 905 66H985C996 90 996 146 985 170H905C880 170 870 156 847 148Z" fill="url(#koa)"/>
-<g fill="#fff1d6" stroke="#7d3814" stroke-width="2"><circle cx="910" cy="52" r="13"/><circle cx="962" cy="52" r="13"/><circle cx="910" cy="184" r="13"/><circle cx="962" cy="184" r="13"/></g>
-<g id="strs"></g></svg></header>
+<header class="top"><h1 aria-label="ウクレレ練習ルーム"><svg viewBox="0 0 578 170" aria-hidden="true"><path fill="#fa9f19" d="M114 32C110 31 97 31 90 30C89 27 91 20 85 13C72 0 51 7 50 29C36 30 18 32 10 44C2 56 1 68 4 87C8 108 37 107 37 91C37 83 35 75 41 66C46 58 94 56 100 66C106 78 92 100 75 117C60 132 49 141 56 152C67 169 93 157 112 130C131 102 138 81 138 67C139 49 136 35 114 32ZM231 28C231 28 233 23 229 15C225 7 212 6 205 11C194 20 186 35 178 48C169 63 158 79 163 88C168 99 181 103 191 94C201 84 206 69 213 62C219 55 243 57 239 72C237 84 227 99 215 118C207 132 196 140 198 153C199 162 217 176 233 155C253 129 264 109 270 93C276 77 289 49 273 36C262 27 231 28 231 28ZM389 83C380 94 371 102 365 105C359 108 349 110 348 102C347 94 349 55 351 40C354 25 344 18 338 16C332 14 322 16 316 27C310 38 310 65 310 94C309 134 321 148 330 153C341 160 357 156 372 148C388 140 414 119 424 103C430 93 431 85 423 76C415 67 399 72 389 83ZM534 83C524 94 515 102 509 105C503 108 494 110 493 102C492 94 494 55 496 40C498 25 489 18 482 16C476 14 467 16 460 27C454 38 455 65 454 94C453 134 465 148 474 153C486 160 501 156 516 148C532 140 559 119 568 103C575 93 576 85 567 76C560 67 543 72 534 83Z"/></svg><span aria-hidden="true"><i>練</i><i>習</i><i>ル</i><i>ー</i><i>ム</i></span></h1>
+<svg class="uku" viewBox="0 0 1000 235" role="img" aria-label="ウクレレの絵。弦をさわると音が出ます">
+<defs><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".008 .16" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 .66  0 0 0 0 .36  0 0 0 0 .12  0 0 0 1.5 -.62"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+<g filter="url(#wob)"><path id="bdy" d="M-40 118C-40 24 50 8 126 20C184 30 206 50 248 44C304 36 372 40 372 118C372 198 304 200 248 192C206 186 184 208 126 216C50 228-40 212-40 118Z" fill="#f3bd70"/><path d="M-40 150C90 216 260 190 370 128C370 198 304 200 248 192C206 186 184 208 126 216C50 228-40 212-40 118Z" fill="#dd8f3f" opacity=".5"/></g>
+<path d="M-40 118C-40 24 50 8 126 20C184 30 206 50 248 44C304 36 372 40 372 118C372 198 304 200 248 192C206 186 184 208 126 216C50 228-40 212-40 118Z" filter="url(#grain)"/>
+<g filter="url(#wob)"><circle cx="268" cy="118" r="42" fill="#5b3524"/><circle cx="268" cy="118" r="49" fill="none" stroke="#fff3d2" stroke-width="5"/><rect x="66" y="74" width="20" height="88" rx="6" fill="#7a4526"/><path d="M330 90H842V146H330Z" fill="#8c5a3a"/><path d="M330 128H842V146H330Z" fill="#6c4029" opacity=".5"/><path d="M845 88C870 82 878 68 906 68H982C996 92 994 144 982 168H906C878 168 870 154 845 148Z" fill="#a9c46a"/><g fill="#fff" stroke="#3d5a9c" stroke-width="2.5"><circle cx="908" cy="54" r="11"/><circle cx="958" cy="54" r="11"/><circle cx="908" cy="182" r="11"/><circle cx="958" cy="182" r="11"/></g>
+<g fill="none" stroke="#3d5a9c" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M-10 26C50 6 90 14 128 21C186 31 206 51 250 45C306 37 374 42 373 116"/><path d="M371 130C364 200 302 199 246 191C208 187 182 210 122 216C80 222 30 220-10 208"/><path d="M332 89H846C872 80 880 67 908 68H980C998 94 992 146 981 169H908C880 169 872 155 846 148H336"/></g></g>
+<g id="frets"></g><path d="M843 88V148" stroke="#fff3d2" stroke-width="6"/><g id="strs"></g></svg></header>
 <style>
-nav{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--ink);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-nav button{background:none;border:0;color:var(--bg);padding:4px;font-size:14px;min-height:50px}nav button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
-main{padding-block:14px 30px}
+nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;width:min(460px,calc(100% - 24px));background:#fff;border-radius:26px;box-shadow:0 6px 30px #26407a40;padding:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+nav button{border:0;border-radius:20px;padding:5px 2px;font-size:13px;line-height:1.3;min-height:56px}nav svg{display:block;width:24px;height:24px;margin:0 auto 1px;fill:none;stroke:var(--c);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+nav button:nth-child(1){--c:#ef404a}nav button:nth-child(2){--c:#f08c0c}nav button:nth-child(3){--c:#5fa526}nav button:nth-child(4){--c:#2f93d3}nav button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 17%,#fff);color:var(--ink)}
+main{padding-block:10px 24px}
 </style>
-<nav aria-label="メニュー"><button data-v="songs">曲</button><button data-v="tuner">チューナー</button><button data-v="chords">コード</button><button data-v="metro">リズム</button></nav>
+<nav aria-label="メニュー"><button data-v="songs"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg>曲</button><button data-v="tuner"><svg viewBox="0 0 24 24"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7"/></svg>チューナー</button><button data-v="chords"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9.700 4v16M14.300 4v16M5 12h14"/></svg>コード</button><button data-v="metro"><svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5zM12 16l6-10"/></svg>リズム</button></nav>
 <main>
 <style>
-#songs{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
-.screen{background:#2f1238;color:#fff1c9;border-radius:16px;padding:12px;margin:12px 0}.screen svg{display:block;width:100%;max-height:210px}
-.time{position:relative;height:50px;margin:10px 0 4px;border-radius:12px;background:var(--soft);display:grid;grid-template-columns:repeat(6,1fr);overflow:hidden}
-.time button{border:0;border-right:2px solid var(--card);border-radius:0;background:none;padding:0;min-height:50px}.time button.in{background:var(--hot);color:var(--onhot)}
-#head{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink);pointer-events:none}
-#list{list-style:none;margin:12px 0 0;padding:0;max-height:640px;overflow:auto}
-#list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;border-top:1px solid var(--line);align-items:center}
-#list .pick{border:0;border-radius:10px;text-align:left;background:none;line-height:1.35;padding:9px 8px}#list .cur .pick{background:var(--soft)}
-#list small{display:block;font-weight:500;font-size:13px}.done[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--card)}.done{font-size:14px;padding:4px 10px}
-#ytb{margin:12px 0 4px;aspect-ratio:16/9;min-height:200px;width:100%;background:#000}#ytb iframe,#ytb video{display:block;width:100%;height:100%;border:0}
-@media(max-width:760px){#songs{grid-template-columns:minmax(0,1fr)}#list{max-height:none}}
+#songs{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.screen{background:var(--pale);border-radius:18px;padding:12px;margin:12px 0 6px}.screen svg{display:block;width:100%;max-height:170px}
+#film{color:#5a6f9f}#pos{font-weight:700;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
+.time{position:relative;height:48px;margin:6px 0 14px;display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.time button{border:0;border-radius:9px;padding:0;min-height:48px;background:color-mix(in srgb,var(--c) 28%,#fff)}.time button.in{background:var(--c)}
+.time button:nth-of-type(1){--c:#f7776d}.time button:nth-of-type(2){--c:#fa9f45}.time button:nth-of-type(3){--c:#f7cf3d}.time button:nth-of-type(4){--c:#a5d356}.time button:nth-of-type(5){--c:#6fcfa0}.time button:nth-of-type(6){--c:#7cc6ef}
+#head{position:absolute;z-index:1;top:-5px;bottom:-5px;width:4px;margin-left:-2px;border-radius:4px;background:var(--ink);pointer-events:none}
+.play{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px}.play button{min-height:56px;padding:0}.play .go{font-size:19px;font-weight:900}.play svg{width:22px;height:22px;fill:currentColor;display:block;margin:auto}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;margin-top:14px}.opt b{font-size:14px}.opt #rate{grid-column:1/-1}
+#rng{margin-top:8px;color:#5a6f9f}details{margin-top:14px;border-top:1.5px solid var(--line);padding-top:10px;font-size:14px}summary{cursor:pointer;color:#5a6f9f;min-height:32px}
+.book{background:var(--sky)}.book h2{color:#fff;font-size:27px;text-shadow:0 1px 5px #1b6fa6aa}.book .seg{background:#ffffff59;margin:10px 0 4px}.meter{height:10px;border-radius:9px;background:#ffffff73;margin:6px 0;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#fff36b;border-radius:9px;transition:width .3s}
+#list{list-style:none;padding:0;max-height:600px;overflow:auto}#list .film{display:block;font-weight:900;font-size:14px;padding:14px 8px 3px}
+#list li{display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center}
+#list .pick{display:flex;gap:10px;align-items:baseline;border:0;border-radius:14px;text-align:left;background:none;line-height:1.35;padding:9px 8px}#list .pick i{font-style:normal;font-size:14px;width:20px;text-align:right;flex:none}#list .pick small{margin-left:auto;font-weight:500;font-size:13px;white-space:nowrap}#list .cur .pick{background:#fff}
+#list em{font-style:normal;font-size:13px;background:var(--hot);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.done{width:44px;padding:0;border:0;background:none}.done svg{display:block;margin:auto;width:28px;height:28px;border-radius:50%;background:#ffffff66;fill:none;stroke:#26407a55;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.done[aria-pressed=true]{background:none}.done[aria-pressed=true] svg{background:#fff36b;stroke:var(--ink)}
+#ytb{margin:12px 0 0;aspect-ratio:16/9;min-height:200px;width:100%;background:var(--pale);border-radius:16px;overflow:hidden}#ytb iframe,#ytb video{display:block;width:100%;height:100%;border:0}
+@media(max-width:760px){#songs{grid-template-columns:minmax(0,1fr)}#list{max-height:none}h1 svg{height:46px}h1 span{font-size:25px}.book{margin-inline:-16px;border-radius:30px 30px 0 0;margin-bottom:-120px;padding-bottom:130px}}
 </style>
 <section id="songs" class="view">
 <div class="card"><p class="small" id="film"></p><h2 id="title"></h2>
-<div class="screen"><p class="small" id="now"></p><svg id="demo" viewBox="0 0 320 130" aria-hidden="true"></svg></div><div id="pick" hidden style="margin-top:12px"><label for="file"><b>このMacにある動画ファイルを選ぶ</b></label><input id="file" type="file" accept="video/*,audio/*" style="display:block;font:inherit;width:100%;margin-top:6px"><p class="small">YouTubeに上げた動画と同じものなら、区間の位置をそのまま本番に使えます。動画はどこにも送信されません。</p></div><div id="ytb" hidden><div id="yt"></div></div><p class="small" id="ytm" role="status"></p>
-<p class="small" id="note">この曲は動画がまだないので、デモ音（オリジナルの練習フレーズ）が鳴ります。区間の位置も仮です。</p>
+<div class="screen"><p class="small" id="now"></p><svg id="demo" viewBox="0 0 320 130" aria-hidden="true"></svg></div><div id="pick" hidden style="margin-top:12px"><label for="file"><b>このMacにある動画ファイルを選ぶ</b></label><input id="file" type="file" accept="video/*,audio/*" style="display:block;font:inherit;width:100%;margin-top:6px"></div><div id="ytb" hidden><div id="yt"></div></div><p class="small" id="ytm" role="status"></p>
+<p class="small" id="note">動画は準備中です。かわりにデモ音が鳴ります。</p>
 <p id="pos"></p><div class="time" id="secs"><i id="head"></i></div>
-<div class="row"><button class="go" id="play">再生</button><button id="loop" aria-pressed="false">区間リピート</button><button id="prev">前の曲</button><button id="next">次の曲</button></div>
-<div id="real"><div class="row" style="margin-top:10px"><b>好きな範囲</b><button id="from">ここから</button><button id="to">ここまで</button><button id="clr">解除</button></div><p class="small" id="rng"></p>
-<details style="margin-top:8px" open><summary>区間の位置を登録する</summary><div class="row" style="margin-top:8px"><button class="go" id="mark">いまの位置を、この区間の頭にする</button><button id="copy">登録内容をコピー</button></div><div class="row" style="margin-top:8px"><b id="fixo"></b><button data-n="-.1">−0.1秒</button><button data-n=".1">＋0.1秒</button><button data-n="0">全部を仮の位置に戻す</button></div><p class="small">最初は動画を6等分した仮の位置です。①上の区間名で選ぶ　②動画をその区間の頭まで進める　③赤いボタンを押す、の順で登録します。</p></details></div>
-<label for="rate" class="row" style="margin-top:10px"><b>速さ</b><output id="rateo"></output></label><input id="rate" type="range" min="50" max="125" step="5">
-<div class="row" id="rates"></div></div>
-<div class="card"><h2>収載曲</h2><p id="count"></p><div class="row" id="filt" style="margin-top:8px"><button data-f="all">すべて</button><button data-f="todo">これから</button><button data-f="done">弾けた</button></div><ul id="list"></ul></div>
+<div class="play"><button id="prev" aria-label="前の曲"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button class="go" id="play">再生</button><button id="next" aria-label="次の曲"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div>
+<div class="opt"><b>速さ<output id="rateo" hidden></output></b><div class="seg" id="rates"></div><input id="rate" type="range" min="50" max="125" step="5" aria-label="速さ"><b>くり返し</b><button id="loop" aria-pressed="false">この区間をくり返す</button></div>
+<div id="real"><div class="opt"><b>好きな所</b><div class="seg"><button id="from">ここから</button><button id="to">ここまで</button><button id="clr">解除</button></div></div><p class="small" id="rng"></p>
+<details><summary>編集部用：区間の位置を登録する</summary><div class="row"><button class="go" id="mark">いまの位置を、この区間の頭にする</button><button id="copy">登録内容をコピー</button></div><div class="row" style="margin:8px 0"><b id="fixo"></b><button data-n="-.1">−0.1秒</button><button data-n=".1">＋0.1秒</button><button data-n="0">全部を仮の位置に戻す</button></div><p>区間名を選び、動画をその頭まで進めて、赤いボタンを押します。登録するまでは6等分の仮の位置です。</p></details></div></div>
+<div class="card book"><h2>収載曲</h2><p id="count"></p><div class="meter"><i id="bar"></i></div><div class="seg" id="filt"><button data-f="all">すべて</button><button data-f="todo">これから</button><button data-f="done">弾けた</button></div><ul id="list"></ul></div>
 </section>
 <style>
-#tuner{max-width:720px;margin:auto}.pegs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.pegs button{min-height:84px;padding:4px;line-height:1.3}.pegs b{display:block;font-size:28px;font-weight:900}.pegs button.hit{background:var(--ok);color:var(--card)}
-.dial{position:relative;height:74px;background:var(--soft);border-radius:16px;margin:14px 0 6px;overflow:hidden}.dial i{position:absolute;left:50%;top:0;bottom:0;width:12%;margin-left:-6%;background:var(--ok);opacity:.35}.dial u{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;border-radius:3px;background:var(--hot);transition:left .12s}
-#big{font-size:44px;font-weight:900;line-height:1.1;text-align:center}#say{text-align:center;min-height:52px}
+#tuner,#metro{max-width:640px;margin:auto}.pegs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.pegs button{aspect-ratio:1;padding:0;border-radius:50%;line-height:1.15;font-size:13px;background:var(--pale);border:0}.pegs b{display:block;font-size:30px;font-weight:900}.pegs button.hit{background:var(--ok)}
+.dial{position:relative;height:84px;border-radius:20px;margin:18px 0 6px;overflow:hidden;background:linear-gradient(90deg,#7cc6ef66,#a5d35633 38%,#a5d356 44% 56%,#a5d35633 62%,#f7776d66)}.dial i{display:none}.dial u{position:absolute;left:50%;top:10px;bottom:10px;width:8px;margin-left:-4px;border-radius:8px;background:var(--ink);transition:left .12s}
+#big{font-size:64px;font-weight:900;line-height:1.1;text-align:center;color:#ef404a}#say{text-align:center;min-height:52px}
 </style>
 <section id="tuner" class="view card" hidden><h2>チューナー</h2>
-<div class="row" style="margin-top:10px"><button data-g="hi">ハイG</button><button data-g="lo">ローG</button><button class="go" id="mic">マイクで合わせる</button></div>
 <div class="dial"><i></i><u id="needle"></u></div><p class="row small" style="justify-content:space-between"><span>低い</span><span>ぴったり</span><span>高い</span></p>
-<p id="big">–</p><p id="say" role="status">マイクを使うか、下の弦をタップして基準音に合わせてください。</p>
-<div class="pegs" id="pegs"></div><p class="small">音声はこの端末の中だけで解析し、録音も送信もしません。基準はA＝440Hzです。</p></section>
+<p id="big">–</p><p id="say" role="status">マイクで合わせるか、弦をタップして音を聴いてください。</p>
+<button class="go" id="mic" style="width:100%;min-height:56px;font-size:18px">マイクで合わせる</button>
+<div class="pegs" id="pegs"></div><div class="seg"><button data-g="hi">ハイG</button><button data-g="lo">ローG</button></div><p class="small" style="margin-top:12px">基準はA＝440Hz。音は録音も送信もしません。</p></section>
 <style>
-#roots{margin:12px 0}#roots button{flex:1 0 62px;padding:4px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}#grid button{padding:10px;text-align:left;border-radius:18px;line-height:1.3}#grid button.on{border-color:var(--hot)}#grid b{font-size:20px}#grid small{display:block;font-weight:500;font-size:13px}#grid svg{width:100%;display:block;margin-top:4px}
+#roots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}#roots button{padding:0;font-size:14px;border-radius:12px;border:0;background:var(--pale)}#roots button[aria-pressed=true]{background:var(--org);color:var(--ink)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:14px}#grid button{padding:12px;text-align:left;border-radius:20px;line-height:1.3;border:2px solid #fff;box-shadow:0 3px 14px #26407a17}#grid button.on{border-color:var(--org)}#grid b{font-size:20px;font-weight:900}#grid small{display:block;font-weight:500;font-size:13px}#grid svg{width:100%;display:block;margin-top:4px}
 </style>
-<section id="chords" class="view" hidden><div class="card" style="margin-bottom:12px"><h2>コード辞典</h2><p>コードをタップすると音が出ます。図は本と同じく、上が第1弦です。</p><div class="row" id="roots"></div></div><div id="grid"></div></section>
+<section id="chords" class="view" hidden><div class="card"><h2>コード辞典</h2><p class="small">タップすると音が出ます。図は本と同じく、上が第1弦です。</p><div id="roots"></div></div><div id="grid"></div></section>
 <style>
-#metro{max-width:720px;margin:auto}#bpmo{font-size:64px;font-weight:900;line-height:1}#dots{display:flex;gap:12px;margin:14px 0}#dots i{width:34px;height:34px;border-radius:50%;background:var(--soft)}#dots i.on{background:var(--hot)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.two>div{background:var(--soft);border-radius:16px;padding:12px}.two b{font-size:30px}.two svg{width:100%}
+#bpmo{font-size:76px;font-weight:900;line-height:1;color:#ef404a}#dots{display:flex;justify-content:center;gap:14px;margin:16px 0}#dots i{width:40px;height:40px;border-radius:50%;background:var(--pale)}#dots i.on{background:var(--org)}
+.tempo{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center}.tempo button{padding:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.two>div{background:var(--pale);border-radius:20px;padding:14px}.two>div:first-child{background:#fff6a8}.two b{font-size:32px;font-weight:900}.two svg{width:100%}
 </style>
-<section id="metro" class="view card" hidden><h2>リズムとコードチェンジ</h2>
-<div class="row" style="margin-top:12px"><span id="bpmo"></span><span>BPM（1分間の拍数）</span></div><input id="bpm" type="range" min="40" max="200" aria-label="テンポ">
-<div class="row"><button class="go" id="mgo">スタート</button><button id="m1">−1</button><button id="p1">＋1</button><button id="tap">タップで測る</button><button data-b="3">3拍子</button><button data-b="4">4拍子</button></div>
-<div id="dots"></div><h3>コードチェンジ練習</h3><p class="small">1小節ごとにコードが替わります。先に「つぎ」を見ておくのがコツです。</p>
-<div class="row" id="progs" style="margin-top:8px"></div><div class="two" id="two"><div><span>いま</span><br><b id="c0"></b><span id="d0"></span></div><div><span>つぎ</span><br><b id="c1"></b><span id="d1"></span></div></div></section>
+<section id="metro" class="view card" hidden><h2>リズム</h2>
+<p style="text-align:center"><span id="bpmo"></span> BPM</p><div id="dots"></div>
+<div class="tempo"><button id="m1">−1</button><input id="bpm" type="range" min="40" max="200" aria-label="テンポ"><button id="p1">＋1</button></div>
+<button class="go" id="mgo" style="width:100%;min-height:56px;font-size:19px;margin:12px 0">スタート</button>
+<div class="row"><div class="seg" style="flex:1"><button data-b="3">3拍子</button><button data-b="4">4拍子</button></div><button id="tap">タップで測る</button></div>
+<h3 style="margin-top:26px">コードチェンジ練習</h3><p class="small">1小節ごとに替わります。「つぎ」を先に見るのがコツです。</p>
+<div class="row" id="progs" style="margin-top:10px"></div><div class="two" id="two"><div><span>いま</span><br><b id="c0"></b><span id="d0"></span></div><div><span>つぎ</span><br><b id="c1"></b><span id="d1"></span></div></div></section>
 </main>
 <script>
 {
@@ -147,7 +154,7 @@ function clock(dur,step){let id,n,t,q=[];return{get on(){return!!id},start(i){th
 function dia(f,ink='currentColor',dot='var(--hot)',num='var(--onhot)'){const a=[...f].map(Number).reverse(),mx=Math.max(...a),b=mx>4?mx-3:1;let h='';for(let i=0;i<4;i++)h+=`<path d="M20 ${14+i*18}H132" stroke="${ink}" stroke-width="1.6"/>`;for(let i=0;i<5;i++)h+=`<path d="M${20+i*28} 14V68" stroke="${ink}" stroke-width="${i||b>1?1.6:5}"/>`;for(let i=0;i<4;i++)h+=`<text x="${34+i*28}" y="86" font-size="12" text-anchor="middle" fill="${ink}">${b+i}</text>`;a.forEach((x,i)=>h+=x?`<circle cx="${34+(x-b)*28}" cy="${14+i*18}" r="8" fill="${dot}"/>`:`<circle cx="9" cy="${14+i*18}" r="4" fill="none" stroke="${ink}" stroke-width="1.6"/>`);return h}
 const svg=f=>`<svg viewBox="0 0 140 90" aria-hidden="true">${dia(f)}</svg>`;
 // ---- 見出しのウクレレ
-{let h='',x=842;for(let i=1;i<=12;i++){const w=842-765*(1-2**(-i/12));h+=`<path d="M${w} 88V148" stroke="#e8c9a0" stroke-width="3"/>`;if([5,7,10].includes(i))h+=`<circle cx="${(w+x)/2}" cy="118" r="6" fill="#fff1d6"/>`;x=w}$('#frets').innerHTML=h;
+{let h='',x=842;for(let i=1;i<=12;i++){const w=842-765*(1-2**(-i/12));h+=`<path d="M${w} 88V148" stroke="#e6cfae" stroke-width="3"/>`;if([5,7,10].includes(i))h+=`<circle cx="${(w+x)/2}" cy="118" r="6" fill="#fff1d6"/>`;x=w}$('#frets').innerHTML=h;
 $('#strs').innerHTML=[0,1,2,3].map((s,i)=>`<g class="str" data-s="${s}"><rect x="60" y="${91+i*14}" width="790" height="14" fill="transparent"/><line class="s" x1="79" y1="${98+i*13.5}" x2="900" y2="${98+i*13.5}" stroke="#fffaf0" stroke-width="${2+(i%3)*.6}"/></g>`).join('');
 $$('.str').forEach(g=>g.onpointerdown=()=>{pluck(open()[g.dataset.s]);g.classList.remove('on');g.getBoundingClientRect();g.classList.add('on')})}
 // ---- 曲プレーヤー
@@ -185,7 +192,7 @@ onPlaybackRateChange:e=>{if(!cued)showRate(Math.round(e.data*100))},onError:e=>{
 function seek(t){au.currentTime=t}
 async function playA(){au.playbackRate=S.rate/100;const r=range();if(r&&(au.currentTime<r[0]-.3||au.currentTime>=r[1]))seek(r[0]);else if(au.duration&&au.currentTime>=at(6)-.4)seek(at(sec));au.play()}
 setInterval(()=>{if(au.paused||!A())return;const r=range(),t=au.currentTime;if(r){if(t>=r[1]||t<r[0]-.3)seek(r[0])}else if(au.duration&&t>=at(6)-.3){pause();sec=0;seek(at(0));secs()}},25);
-function tools(){const a=A();$('#real').hidden=!a;$('#note').hidden=!!a;$('.screen').hidden=!!a;$('#ytb').hidden=!a;$('#pick').hidden=!(a&&LOCAL);$('#pos').hidden=!a;$('#rate').hidden=!!a;$('#secs').style.gridTemplateColumns=a?SEC.map((_,i)=>`minmax(34px,${at(i+1)-at(i)}fr)`).join(' '):'';if(!a)return;$('#rng').textContent=from===null&&to===null?'弾きにくい所だけを、くり返せます。':to===null?`${mm(from)} から（終わりで「ここまで」を押してください）`:from===null?`${mm(to)} まで（始まりで「ここから」を押してください）`:`${mm(from)}〜${mm(to)} をくり返し中`;$('#fixo').textContent=`${SEC[sec]}：${mm(at(sec))}`}
+function tools(){const a=A();$('#real').hidden=!a;$('#note').hidden=!!a;$('.screen').hidden=!!a;$('#ytb').hidden=!a;$('#pick').hidden=!(a&&LOCAL);$('#pos').hidden=!a;$('#rate').hidden=!!a;$('#secs').style.gridTemplateColumns=a?SEC.map((_,i)=>`minmax(34px,${at(i+1)-at(i)}fr)`).join(' '):'';if(!a)return;$('#rng').textContent=from===null&&to===null?'弾きにくい所だけをくり返せます。':to===null?`${mm(from)} から。終わりで「ここまで」`:from===null?`${mm(to)} まで。始まりで「ここから」`:`${mm(from)}〜${mm(to)} をくり返し中`;$('#fixo').textContent=`${SEC[sec]}：${mm(at(sec))}`}
 $('#from').onclick=()=>{from=au.currentTime;if(to!==null&&to<=from+.3)to=null;tools()};$('#to').onclick=()=>{const t=au.currentTime;if(from!==null&&t<=from+.3)return;to=t;tools()};$('#clr').onclick=()=>{from=to=null;tools()};
 $$('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n,f=Array.from({length:6},(_,i)=>at(i));if(n){f[sec]=Math.max(sec?f[sec-1]+.5:0,Math.min(at(sec+1)-.5,f[sec]+n));S.fix[S.song]=f}else delete S.fix[S.song];save();seek(at(sec));tools()});
 $('#mark').onclick=()=>{const t=Math.floor(au.currentTime*10)/10,f=Array.from({length:6},(_,i)=>at(i));f[sec]=t;for(let i=sec+1;i<6;i++)f[i]=Math.max(f[i],f[i-1]+.5);for(let i=sec-1;i>=0;i--)f[i]=Math.max(0,Math.min(f[i],f[i+1]-.5));S.fix[S.song]=f;save();tools()};
@@ -197,7 +204,7 @@ function frameA(){const t=au.currentTime;if(!loop||from!==null&&to!==null){let s
 const b=$$('#secs button')[sec],k=Math.max(0,Math.min(1,(t-at(sec))/(at(sec+1)-at(sec))));$('#head').style.left=b.offsetLeft+b.offsetWidth*k+'px';$('#pos').textContent=`${SEC[sec]}　${mm(t)}${au.duration?' / '+mm(at(6)):''}`;}
 function frame(){if(A())frameA();else frameD();if(mt.on){const a=mt.at();if(a&&a.i!==beat){beat=a.i;drawBeat()}}requestAnimationFrame(frame)}
 function frameD(){if(pl.on){const a=pl.at();if(a){pos=a.i+a.k;const s=Math.min(5,pos/32|0);if(!loop&&s!==sec){sec=s;secs()}}}
-$('#head').style.left=pos/TOT*100+'%';const b=Math.min(23,pos/8|0);if(b!==shown){shown=b;$('#now').textContent=`デモ演奏中のコード：${DEMO[b]}`;$('#demo').setAttribute('viewBox','0 0 140 90');$('#demo').innerHTML=dia(fr(DEMO[b]),'#fff1c9','#ffd23f')}}
+$('#head').style.left=pos/TOT*100+'%';const b=Math.min(23,pos/8|0);if(b!==shown){shown=b;$('#now').textContent=`デモ演奏中のコード：${DEMO[b]}`;$('#demo').setAttribute('viewBox','0 0 140 90');$('#demo').innerHTML=dia(fr(DEMO[b]),'#26407a','#e0303c')}}
 $('#secs').insertAdjacentHTML('beforeend',SEC.map((s,i)=>`<button data-i="${i}" aria-label="${s}から">${s}</button>`).join(''));
 const secs=()=>{$$('#secs button').forEach((b,i)=>b.classList.toggle('in',i===sec));tools()};
 $$('#secs button').forEach((b,i)=>b.onclick=()=>{sec=i;if(A()){from=to=null;secs();seek(at(i));return}pos=i*32;secs();if(pl.on)playAt(pos)});
@@ -208,9 +215,9 @@ const rate=r=>{S.rate=+r;au.playbackRate=S.rate/100;showRate(S.rate);save()};
 function drawRates(v){$('#rates').innerHTML=v.map(r=>`<button data-r="${r}">${r}%</button>`).join('');if(A()&&!v.includes(S.rate))S.rate=v.reduce((a,b)=>Math.abs(b-S.rate)<Math.abs(a-S.rate)?b:a,100);showRate(S.rate)}
 $('#rates').onclick=e=>{const b=e.target.closest('button');if(b)rate(b.dataset.r)};
 $('#rate').oninput=e=>rate(e.target.value);
-function list(){const n=Object.values(S.done).filter(Boolean).length;$('#count').textContent=n===34?'34曲すべて弾けました！':`弾けた曲 ${n} / 34`;
+function list(){const n=Object.values(S.done).filter(Boolean).length;$('#bar').style.width=n/34*100+'%';let fl='';$('#count').textContent=n===34?'34曲すべて弾けました！':`弾けた曲 ${n} / 34`;
 $$('#filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.filt));
-$('#list').innerHTML=SONGS.map((s,i)=>S.filt==='todo'&&S.done[i]||S.filt==='done'&&!S.done[i]?'':`<li class="${i===S.song?'cur':''}"><button class="pick" data-i="${i}">${s.t}<small>『${s.f}』 p.${s.p}${s.a?'　動画あり':''}</small></button><button class="done" data-d="${i}" aria-pressed="${!!S.done[i]}">弾けた</button></li>`).join('')||'<li><p style="padding:12px 8px">まだありません。</p></li>'}
+$('#list').innerHTML=SONGS.map((s,i)=>S.filt==='todo'&&S.done[i]||S.filt==='done'&&!S.done[i]?'':(fl===s.f?'':`<li class="film">「${fl=s.f}」より</li>`)+`<li class="${i===S.song?'cur':''}"><button class="pick" data-i="${i}"><i>${i+1}</i><span>${s.t}${s.a?'<em>動画</em>':''}</span><small>p.${s.p}</small></button><button class="done" data-d="${i}" aria-label="${s.t}を弾けた" aria-pressed="${!!S.done[i]}"><svg viewBox="0 0 28 28"><path d="M8 14.500l4 4 8-9"/></svg></button></li>`).join('')||'<li><p style="padding:12px 8px">まだありません。</p></li>'}
 $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){S.done[b.dataset.d]=!S.done[b.dataset.d];save();list()}else{song(+b.dataset.i,1);if(innerWidth<=760)$('#songs').scrollIntoView({block:'start'})}};
 $$('#filt button').forEach(b=>b.onclick=()=>{S.filt=b.dataset.f;save();list()});
 function song(i,h){pause();S.song=(i+34)%34;sec=0;pos=0;from=to=null;shown=-1;$('#play').disabled=false;secs();const s=SONGS[S.song];msg('');if(s.a)load();else{drawRates([50,70,85,100]);$('#play').textContent='再生'}$('#title').textContent=s.t;$('#film').textContent=`『${s.f}』より　本の${s.p}ページ`;save();list();if(h)history.replaceState(null,'','#song-'+(S.song+1))}
