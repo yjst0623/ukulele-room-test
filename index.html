@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ウクレレ練習ルーム</title>
+<meta name="claude:search" content="ウクレレ曲集とセットで使う練習用Webアプリの試作。34曲の曲別プレーヤー（1曲はYouTube動画つき、速度変更・区間リピート・頭出し）、マイク対応チューナー、音が出るコード辞典168種、メトロノームとコードチェンジ練習、弾けた記録がある。黄色い地にコアウッドのウクレレを描いた明るい画面。ukulele practice app, tuner, chord dictionary, metronome.">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2a1230);--ink:light-dark(#2f1238,#fff1c9);--card:light-dark(#fff,#3b1d43);--soft:light-dark(#fff0b8,#4b2954);--hot:light-dark(#d92b2b,#ff7a66);--onhot:light-dark(#fff,#2a1230);--line:light-dark(#2f123833,#fff1c933);--ok:light-dark(#0b7a5b,#6fe0b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;padding-bottom:84px}
+main,.top{max-width:1080px;margin:auto;padding-inline:16px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,6vw,44px);font-weight:900;line-height:1.1}h2{font-size:26px;font-weight:900;line-height:1.2}
+button{font:inherit;font-weight:700;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;min-height:44px;padding:6px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--hot);color:var(--onhot);border-color:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.card{background:var(--card);border-radius:22px;padding:18px}
+.small{font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{padding-top:22px}.top svg{display:block;width:100%;height:auto;margin-top:6px}
+.str{cursor:pointer}.str.on line.s{animation:v .5s}@keyframes v{0%,40%{transform:translateY(2.5px)}20%,60%{transform:translateY(-2.5px)}100%{transform:none}}
+</style>
+<header class="top"><h1>ウクレレ練習ルーム</h1><p>本を開いて、弦をはじいて、さあ1曲。</p>
+<svg viewBox="0 0 1000 235" role="img" aria-label="ウクレレ。弦をさわると音が出ます">
+<defs><linearGradient id="koa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98a3d"/><stop offset="1" stop-color="#a9531f"/></linearGradient><clipPath id="bd"><path d="M-40 118C-40 20 60 4 130 18C190 30 205 52 250 44C300 34 370 34 372 118C370 202 300 202 250 192C205 184 190 206 130 218C60 232-40 216-40 118Z"/></clipPath></defs>
+<path d="M-40 126C-40 28 60 12 130 26C190 38 205 60 250 52C300 42 370 42 372 126C370 210 300 210 250 200C205 192 190 214 130 226C60 240-40 224-40 126Z" fill="#2f1238" opacity=".22"/>
+<g clip-path="url(#bd)"><rect x="-50" width="430" height="240" fill="url(#koa)"/><path d="M-50 60C80 40 220 90 390 60M-50 90C90 78 220 112 390 92M-50 160C100 176 230 140 390 168M-50 190C110 204 240 170 390 196" fill="none" stroke="#7d3814" stroke-width="2" opacity=".45"/><path d="M-50 240V170C100 240 260 200 390 150V240Z" fill="#6b2d10" opacity=".25"/></g>
+<circle cx="268" cy="118" r="45" fill="#ffe9b0"/><circle cx="268" cy="118" r="38" fill="#2b0f12"/>
+<rect x="66" y="74" width="22" height="88" rx="5" fill="#4a1d0e"/><rect x="77" y="80" width="4" height="76" fill="#fff1d6"/>
+<path d="M330 88H842V148H330Z" fill="#43190f"/><path d="M330 142H842V148H330Z" fill="#220a08"/>
+<g id="frets"></g><rect x="840" y="86" width="7" height="64" fill="#fff1d6"/>
+<path d="M847 88C870 80 880 66 905 66H985C996 90 996 146 985 170H905C880 170 870 156 847 148Z" fill="url(#koa)"/>
+<g fill="#fff1d6" stroke="#7d3814" stroke-width="2"><circle cx="910" cy="52" r="13"/><circle cx="962" cy="52" r="13"/><circle cx="910" cy="184" r="13"/><circle cx="962" cy="184" r="13"/></g>
+<g id="strs"></g></svg></header>
+<style>
+nav{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--ink);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+nav button{background:none;border:0;color:var(--bg);padding:4px;font-size:14px;min-height:50px}nav button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+main{padding-block:14px 30px}
+</style>
+<nav aria-label="メニュー"><button data-v="songs">曲</button><button data-v="tuner">チューナー</button><button data-v="chords">コード</button><button data-v="metro">リズム</button></nav>
+<main>
+<style>
+#songs{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.screen{background:#2f1238;color:#fff1c9;border-radius:16px;padding:12px;margin:12px 0}.screen svg{display:block;width:100%;max-height:210px}
+.time{position:relative;height:50px;margin:10px 0 4px;border-radius:12px;background:var(--soft);display:grid;grid-template-columns:repeat(6,1fr);overflow:hidden}
+.time button{border:0;border-right:2px solid var(--card);border-radius:0;background:none;padding:0;min-height:50px}.time button.in{background:var(--hot);color:var(--onhot)}
+#head{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink);pointer-events:none}
+#list{list-style:none;margin:12px 0 0;padding:0;max-height:640px;overflow:auto}
+#list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;border-top:1px solid var(--line);align-items:center}
+#list .pick{border:0;border-radius:10px;text-align:left;background:none;line-height:1.35;padding:9px 8px}#list .cur .pick{background:var(--soft)}
+#list small{display:block;font-weight:500;font-size:13px}.done[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--card)}.done{font-size:14px;padding:4px 10px}
+#ytb{margin:12px 0 4px;aspect-ratio:16/9;min-height:200px;width:100%;background:#000}#ytb iframe,#ytb video{display:block;width:100%;height:100%;border:0}
+@media(max-width:760px){#songs{grid-template-columns:minmax(0,1fr)}#list{max-height:none}}
+</style>
+<section id="songs" class="view">
+<div class="card"><p class="small" id="film"></p><h2 id="title"></h2>
+<div class="screen"><p class="small" id="now"></p><svg id="demo" viewBox="0 0 320 130" aria-hidden="true"></svg></div><div id="pick" hidden style="margin-top:12px"><label for="file"><b>このMacにある動画ファイルを選ぶ</b></label><input id="file" type="file" accept="video/*,audio/*" style="display:block;font:inherit;width:100%;margin-top:6px"><p class="small">YouTubeに上げた動画と同じものなら、区間の位置をそのまま本番に使えます。動画はどこにも送信されません。</p></div><div id="ytb" hidden><div id="yt"></div></div><p class="small" id="ytm" role="status"></p>
+<p class="small" id="note">この曲は動画がまだないので、デモ音（オリジナルの練習フレーズ）が鳴ります。区間の位置も仮です。</p>
+<p id="pos"></p><div class="time" id="secs"><i id="head"></i></div>
+<div class="row"><button class="go" id="play">再生</button><button id="loop" aria-pressed="false">区間リピート</button><button id="prev">前の曲</button><button id="next">次の曲</button></div>
+<div id="real"><div class="row" style="margin-top:10px"><b>好きな範囲</b><button id="from">ここから</button><button id="to">ここまで</button><button id="clr">解除</button></div><p class="small" id="rng"></p>
+<details style="margin-top:8px" open><summary>区間の位置を登録する</summary><div class="row" style="margin-top:8px"><button class="go" id="mark">いまの位置を、この区間の頭にする</button><button id="copy">登録内容をコピー</button></div><div class="row" style="margin-top:8px"><b id="fixo"></b><button data-n="-.1">−0.1秒</button><button data-n=".1">＋0.1秒</button><button data-n="0">全部を仮の位置に戻す</button></div><p class="small">最初は動画を6等分した仮の位置です。①上の区間名で選ぶ　②動画をその区間の頭まで進める　③赤いボタンを押す、の順で登録します。</p></details></div>
+<label for="rate" class="row" style="margin-top:10px"><b>速さ</b><output id="rateo"></output></label><input id="rate" type="range" min="50" max="125" step="5">
+<div class="row" id="rates"></div></div>
+<div class="card"><h2>収載曲</h2><p id="count"></p><div class="row" id="filt" style="margin-top:8px"><button data-f="all">すべて</button><button data-f="todo">これから</button><button data-f="done">弾けた</button></div><ul id="list"></ul></div>
+</section>
+<style>
+#tuner{max-width:720px;margin:auto}.pegs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.pegs button{min-height:84px;padding:4px;line-height:1.3}.pegs b{display:block;font-size:28px;font-weight:900}.pegs button.hit{background:var(--ok);color:var(--card)}
+.dial{position:relative;height:74px;background:var(--soft);border-radius:16px;margin:14px 0 6px;overflow:hidden}.dial i{position:absolute;left:50%;top:0;bottom:0;width:12%;margin-left:-6%;background:var(--ok);opacity:.35}.dial u{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;border-radius:3px;background:var(--hot);transition:left .12s}
+#big{font-size:44px;font-weight:900;line-height:1.1;text-align:center}#say{text-align:center;min-height:52px}
+</style>
+<section id="tuner" class="view card" hidden><h2>チューナー</h2>
+<div class="row" style="margin-top:10px"><button data-g="hi">ハイG</button><button data-g="lo">ローG</button><button class="go" id="mic">マイクで合わせる</button></div>
+<div class="dial"><i></i><u id="needle"></u></div><p class="row small" style="justify-content:space-between"><span>低い</span><span>ぴったり</span><span>高い</span></p>
+<p id="big">–</p><p id="say" role="status">マイクを使うか、下の弦をタップして基準音に合わせてください。</p>
+<div class="pegs" id="pegs"></div><p class="small">音声はこの端末の中だけで解析し、録音も送信もしません。基準はA＝440Hzです。</p></section>
+<style>
+#roots{margin:12px 0}#roots button{flex:1 0 62px;padding:4px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}#grid button{padding:10px;text-align:left;border-radius:18px;line-height:1.3}#grid button.on{border-color:var(--hot)}#grid b{font-size:20px}#grid small{display:block;font-weight:500;font-size:13px}#grid svg{width:100%;display:block;margin-top:4px}
+</style>
+<section id="chords" class="view" hidden><div class="card" style="margin-bottom:12px"><h2>コード辞典</h2><p>コードをタップすると音が出ます。図は本と同じく、上が第1弦です。</p><div class="row" id="roots"></div></div><div id="grid"></div></section>
+<style>
+#metro{max-width:720px;margin:auto}#bpmo{font-size:64px;font-weight:900;line-height:1}#dots{display:flex;gap:12px;margin:14px 0}#dots i{width:34px;height:34px;border-radius:50%;background:var(--soft)}#dots i.on{background:var(--hot)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.two>div{background:var(--soft);border-radius:16px;padding:12px}.two b{font-size:30px}.two svg{width:100%}
+</style>
+<section id="metro" class="view card" hidden><h2>リズムとコードチェンジ</h2>
+<div class="row" style="margin-top:12px"><span id="bpmo"></span><span>BPM（1分間の拍数）</span></div><input id="bpm" type="range" min="40" max="200" aria-label="テンポ">
+<div class="row"><button class="go" id="mgo">スタート</button><button id="m1">−1</button><button id="p1">＋1</button><button id="tap">タップで測る</button><button data-b="3">3拍子</button><button data-b="4">4拍子</button></div>
+<div id="dots"></div><h3>コードチェンジ練習</h3><p class="small">1小節ごとにコードが替わります。先に「つぎ」を見ておくのがコツです。</p>
+<div class="row" id="progs" style="margin-top:8px"></div><div class="two" id="two"><div><span>いま</span><br><b id="c0"></b><span id="d0"></span></div><div><span>つぎ</span><br><b id="c1"></b><span id="d1"></span></div></div></section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// ---- 曲データ（本番では動画IDと区間の秒数を足す）
+const SONGS=`風の谷のナウシカ|風の谷のナウシカ,遠い日々,鳥の人
+天空の城ラピュタ|シータの決意,君をのせて
+となりのトトロ|さんぽ,まいご,風のとおり道,ねこバス,となりのトトロ
+魔女の宅急便|晴れた日に…,旅立ち,海の見える街,ルージュの伝言,やさしさに包まれたなら
+紅の豚|マルコとジーナのテーマ,さくらんぼの実る頃,時には昔の話を
+耳をすませば|カントリー・ロード
+もののけ姫|アシタカせっ記,アシタカとサン,もののけ姫
+千と千尋の神隠し|いのちの名前,ふたたび,いつも何度でも
+猫の恩返し|風になる
+ハウルの動く城|世界の約束,人生のメリーゴーランド
+ゲド戦記|時の歌,テルーの唄
+崖の上のポニョ|フジモトのテーマ,崖の上のポニョ
+借りぐらしのアリエッティ|Arrietty's Song
+風立ちぬ|ひこうき雲`.split('\n').flatMap(l=>{const[f,t]=l.split('|');return t.split(',').map(t=>({f,t}))}).map((s,i)=>({...s,p:8+i*2}));
+// YouTube動画つきの曲。yt＝動画ID、sec＝区間の開始秒6つ（空なら等分の仮位置）
+SONGS.find(s=>s.t==='人生のメリーゴーランド').a={yt:'UnIOhyRsnoo',sec:null};
+const SEC=['Intro','A','B','C','D','E'];
+// ---- コード表 168種（第4弦→第1弦のフレット）
+const ROOTS=['C','C♯/D♭','D','D♯/E♭','E','F','F♯/G♭','G','G♯/A♭','A','A♯/B♭','B'];
+const TYPES=[['','メジャー'],['m','マイナー'],['7','セブンス'],['maj7','メジャー・セブンス'],['m7','マイナー・セブンス'],['dim','ディミニッシュ'],['m7(♭5)','マイナー・セブンス・フラット・ファイブ'],['aug','オーギュメント'],['sus4','サス・フォー'],['6','シックス'],['7(9)','ナインス'],['maj7(9)','メジャー・ナインス'],['mmaj7','マイナー・メジャー・セブンス'],['add9','アド・ナインス']];
+const CH=`0003 0333 0001 0002 3333 2323 3323 1003 0013 0000 0201 0202 4333 0005
+1114 6444 1112 1113 1102 0101 0102 2110 6644 1111 1312 1313 1103 1314
+2220 2210 2223 2224 2213 1212 1213 3221 2230 2222 2423 2424 2214 2425
+0331 3321 3334 3335 3324 2323 2324 0332 3341 3333 0111 0211 3325 0311
+4442 0432 1202 4342 0202 0101 0201 1003 4452 1102 1222 1322 0302 4422
+2010 1013 2313 5500 1313 1212 1312 2110 3011 2213 2333 0000 1413 0010
+3121 2120 3424 6564 2424 2323 2423 3221 6674 3324 3444 1111 2524 1121
+0232 0231 0212 0222 0211 0101 0111 0332 0233 0202 2212 2222 0221 2232
+5343 1342 1323 1333 1322 1212 1222 1003 1344 1313 3323 3333 1332 3343
+2100 2000 0100 1100 0000 2323 2333 2110 2200 2424 0102 1102 1000 2102
+3211 3111 1211 3210 1111 0101 1101 3221 3311 0211 1213 2213 2111 3213
+4322 4222 2322 4321 2222 1212 2212 4332 4422 1322 2324 3324 3222 4324`.split('\n').map(r=>r.split(' '));
+const fr=n=>{const m=n.match(/^([A-G])(.*)$/),r=ROOTS.indexOf(m[1]);return CH[r][TYPES.findIndex(t=>t[0]===m[2])]};
+// ---- 保存（この端末だけ）
+let S={v:'songs',song:27,rate:100,g:'hi',bpm:80,beats:4,root:0,prog:0,filt:'all',done:{},fix:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('uku-room-yt')||'{}'))}catch{}
+Object.assign(S,self.claude?.hot?.data||{});self.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem('uku-room-yt',JSON.stringify(S))}catch{}};
+// ---- 音（弦をはじく音を計算で作る）
+let ac,out;const buf={};
+const audio=()=>{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.connect(ac.destination)}if(ac.state!=='running')ac.resume().catch(()=>{});return ac};
+const open=()=>[S.g==='hi'?67:55,60,64,69];
+function pluck(m,t=0,to=out,v=.5){const a=audio();if(!buf[m]){const sr=a.sampleRate,f=440*2**((m-69)/12),P=sr/f-.5,N=Math.floor(P),fra=P-N,b=a.createBuffer(1,sr*1.8|0,sr),d=b.getChannelData(0);let y=0;for(let i=0;i<=N;i++){y=y*.45+(Math.random()*2-1)*.55;d[i]=y}for(let i=N+2;i<d.length;i++){const x=d[i-N]*(1-fra)+d[i-N-1]*fra,z=i-N-2>=0?d[i-N-1]*(1-fra)+d[i-N-2]*fra:x;d[i]=.9965*(x+z)/2}let k=0;for(const x of d)k=Math.max(k,Math.abs(x));for(let i=0;i<d.length;i++)d[i]*=Math.min(1,(d.length-i)/3000)/k;buf[m]=b}
+const s=a.createBufferSource(),g=a.createGain();s.buffer=buf[m];g.gain.value=v;s.connect(g).connect(to||out);s.start(Math.max(t,a.currentTime))}
+const strum=(f,t)=>{const a=audio(),t0=t||a.currentTime+.02;open().forEach((o,i)=>pluck(o+ +f[i],t0+i*.035,out,.32))};
+// 先読みしながら正確に刻む時計
+function clock(dur,step){let id,n,t,q=[];return{get on(){return!!id},start(i){this.stop();const a=audio();n=i;t=a.currentTime+.08;q=[];const go=()=>{while(t<a.currentTime+.15){const r=step(n,t);q.push([t,r]);if(q.length>40)q.shift();n=r+1;t+=dur()}};go();id=setInterval(go,30)},stop(){clearInterval(id);id=0},at(){const c=ac?.currentTime||0;let r=null;for(const x of q)if(x[0]<=c)r=x;return r&&{i:r[1],k:Math.min(1,(c-r[0])/dur())}}}}
+// ---- コード図（上が第1弦）
+function dia(f,ink='currentColor',dot='var(--hot)',num='var(--onhot)'){const a=[...f].map(Number).reverse(),mx=Math.max(...a),b=mx>4?mx-3:1;let h='';for(let i=0;i<4;i++)h+=`<path d="M20 ${14+i*18}H132" stroke="${ink}" stroke-width="1.6"/>`;for(let i=0;i<5;i++)h+=`<path d="M${20+i*28} 14V68" stroke="${ink}" stroke-width="${i||b>1?1.6:5}"/>`;for(let i=0;i<4;i++)h+=`<text x="${34+i*28}" y="86" font-size="12" text-anchor="middle" fill="${ink}">${b+i}</text>`;a.forEach((x,i)=>h+=x?`<circle cx="${34+(x-b)*28}" cy="${14+i*18}" r="8" fill="${dot}"/>`:`<circle cx="9" cy="${14+i*18}" r="4" fill="none" stroke="${ink}" stroke-width="1.6"/>`);return h}
+const svg=f=>`<svg viewBox="0 0 140 90" aria-hidden="true">${dia(f)}</svg>`;
+// ---- 見出しのウクレレ
+{let h='',x=842;for(let i=1;i<=12;i++){const w=842-765*(1-2**(-i/12));h+=`<path d="M${w} 88V148" stroke="#e8c9a0" stroke-width="3"/>`;if([5,7,10].includes(i))h+=`<circle cx="${(w+x)/2}" cy="118" r="6" fill="#fff1d6"/>`;x=w}$('#frets').innerHTML=h;
+$('#strs').innerHTML=[0,1,2,3].map((s,i)=>`<g class="str" data-s="${s}"><rect x="60" y="${91+i*14}" width="790" height="14" fill="transparent"/><line class="s" x1="79" y1="${98+i*13.5}" x2="900" y2="${98+i*13.5}" stroke="#fffaf0" stroke-width="${2+(i%3)*.6}"/></g>`).join('');
+$$('.str').forEach(g=>g.onpointerdown=()=>{pluck(open()[g.dataset.s]);g.classList.remove('on');g.getBoundingClientRect();g.classList.add('on')})}
+// ---- 曲プレーヤー
+const DEMO='C Am F G7 C Em F C Am Em F G7 F Fm C A7 Dm G7 C Am F G7 C C'.split(' '),PAT=[0,2,1,3,2,1,3,2],TOT=192;
+let bus,sec=0,loop=false,pos=0,shown=-1;
+const pl=clock(()=>60/92/2/(S.rate/100),(i,t)=>{if(loop&&(i>=(sec+1)*32||i<sec*32))i=sec*32;if(i>=TOT)i=0;const f=fr(DEMO[i>>3]),s=PAT[i%8];pluck(open()[s]+ +f[s],t,bus,.5);if(i%8===0)pluck(open()[1]+ +f[1],t,bus,.35);return i});
+// 実際の音源
+// YouTubeプレーヤーを、音声プレーヤーと同じ使い方にそろえる
+let yp=null,yst=-1,ready=false,from=null,to=null,hold=null,cued=true,api;
+// ファイルを直接開いたとき（file:）はYouTubeが使えないので、端末内の動画Vを使う
+const LOCAL=location.protocol==='file:';let V=null;
+const au={get paused(){if(LOCAL)return !V||V.paused;return !yp||yst!==1&&yst!==3},
+get currentTime(){if(LOCAL)return V?.currentTime||0;const t=yp?.getCurrentTime?.()||0;if(hold){if(performance.now()>hold.e||Math.abs(t-hold.t)<.6&&performance.now()>hold.m)hold=null;else return hold.t}return t},
+set currentTime(t){if(!ready)return;if(LOCAL){V.currentTime=t;return}const n=performance.now();hold={t,e:n+1500,m:n+150};if(cued){yp.cueVideoById({videoId:A().yt,startSeconds:t});hold.e=Infinity}else yp.seekTo(t,true)},
+get duration(){if(LOCAL)return V?.duration||0;return yp?.getDuration?.()||0},
+play(){if(LOCAL)return V.play().catch(()=>{});if(cued&&hold)hold.e=performance.now()+2500;yp.playVideo()},pause(){if(LOCAL)V?.pause();else if(ready&&!this.paused)yp.pauseVideo()},
+set playbackRate(r){if(LOCAL){if(V)V.playbackRate=V.defaultPlaybackRate=r}else if(ready)yp.setPlaybackRate(r)}};
+const A=()=>SONGS[S.song].a,at=i=>{const d=au.duration||60,f=S.fix[S.song]||A().sec;return i===6?d:f?f[i]:d*i/6},mm=t=>`${t/60|0}:${(t%60).toFixed(1).padStart(4,'0')}`;
+const range=()=>from!==null&&to!==null?[from,to]:loop?[at(sec),at(sec+1)]:null;
+const msg=t=>$('#ytm').textContent=t;
+const ytApi=()=>api||=new Promise((ok,ng)=>{if(self.YT?.Player)return ok();self.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{api=null;s.remove();ng()};document.head.append(s)});
+const ERR={2:'動画IDが正しくありません。',5:'この端末では再生できませんでした。',100:'動画が見つからないか、非公開です。',101:'この動画は埋め込みが許可されていません。YouTube Studioで「埋め込みを許可」をオンにしてください。',150:'この動画は埋め込みが許可されていません。YouTube Studioで「埋め込みを許可」をオンにしてください。',153:'Webサイトに置いて開いてください（ファイルのままではYouTubeが再生を許可しません）。'};
+function rates(){const v=(yp.getAvailablePlaybackRates?.()||[1]).filter(x=>x>=.5&&x<=1.25);drawRates(v.map(x=>Math.round(x*100)))}
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;ready=false;if(!V){V=document.createElement('video');V.controls=V.playsInline=true;$('#yt').replaceWith(V);
+V.onplay=V.onpause=()=>{if(A())$('#play').textContent=V.paused?'再生':'一時停止'};V.onloadedmetadata=()=>{ready=true;$('#play').disabled=false;$('#play').textContent='再生';V.playbackRate=S.rate/100;msg(`${V.dataset.n} を再生します。`);secs()};V.onerror=()=>msg('この動画は開けませんでした。mp4（H.264）の動画を選んでください。')}else URL.revokeObjectURL(V.src);V.dataset.n=f.name;V.src=URL.createObjectURL(f)};
+async function load(){const id=A().yt,s=S.song;ready=false;cued=true;hold=null;yst=-1;$('#play').disabled=true;$('#play').textContent='読み込み中';msg('');
+if(LOCAL){drawRates([50,75,100,125]);$('#pick').hidden=false;if(V){ready=true;$('#play').disabled=false;$('#play').textContent='再生';secs()}else $('#play').textContent='動画を選んでください';return}
+try{await ytApi()}catch{msg('YouTubeに接続できませんでした。');$('#play').textContent='再生できません';return}if(S.song!==s)return;
+const on=()=>{ready=true;$('#play').disabled=false;$('#play').textContent='再生';rates();secs()};
+if(yp?.cueVideoById){yp.cueVideoById(id);on();return}
+yp=new YT.Player('yt',{videoId:id,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>{if(S.song===s)on()},
+onStateChange:e=>{yst=e.data;if(yst===1){if(cued){cued=false;yp.setPlaybackRate(S.rate/100);rates()}secs()}if(A())$('#play').textContent=au.paused?'再生':'一時停止'},
+onPlaybackRateChange:e=>{if(!cued)showRate(Math.round(e.data*100))},onError:e=>{msg(ERR[e.data]||`再生できませんでした（エラー${e.data}）。`)}}})}
+function seek(t){au.currentTime=t}
+async function playA(){au.playbackRate=S.rate/100;const r=range();if(r&&(au.currentTime<r[0]-.3||au.currentTime>=r[1]))seek(r[0]);else if(au.duration&&au.currentTime>=at(6)-.4)seek(at(sec));au.play()}
+setInterval(()=>{if(au.paused||!A())return;const r=range(),t=au.currentTime;if(r){if(t>=r[1]||t<r[0]-.3)seek(r[0])}else if(au.duration&&t>=at(6)-.3){pause();sec=0;seek(at(0));secs()}},25);
+function tools(){const a=A();$('#real').hidden=!a;$('#note').hidden=!!a;$('.screen').hidden=!!a;$('#ytb').hidden=!a;$('#pick').hidden=!(a&&LOCAL);$('#pos').hidden=!a;$('#rate').hidden=!!a;$('#secs').style.gridTemplateColumns=a?SEC.map((_,i)=>`minmax(34px,${at(i+1)-at(i)}fr)`).join(' '):'';if(!a)return;$('#rng').textContent=from===null&&to===null?'弾きにくい所だけを、くり返せます。':to===null?`${mm(from)} から（終わりで「ここまで」を押してください）`:from===null?`${mm(to)} まで（始まりで「ここから」を押してください）`:`${mm(from)}〜${mm(to)} をくり返し中`;$('#fixo').textContent=`${SEC[sec]}：${mm(at(sec))}`}
+$('#from').onclick=()=>{from=au.currentTime;if(to!==null&&to<=from+.3)to=null;tools()};$('#to').onclick=()=>{const t=au.currentTime;if(from!==null&&t<=from+.3)return;to=t;tools()};$('#clr').onclick=()=>{from=to=null;tools()};
+$$('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n,f=Array.from({length:6},(_,i)=>at(i));if(n){f[sec]=Math.max(sec?f[sec-1]+.5:0,Math.min(at(sec+1)-.5,f[sec]+n));S.fix[S.song]=f}else delete S.fix[S.song];save();seek(at(sec));tools()});
+$('#mark').onclick=()=>{const t=Math.round(au.currentTime*10)/10,f=Array.from({length:6},(_,i)=>at(i));f[sec]=t;for(let i=sec+1;i<6;i++)f[i]=Math.max(f[i],f[i-1]+.5);for(let i=sec-1;i>=0;i--)f[i]=Math.max(0,Math.min(f[i],f[i+1]-.5));S.fix[S.song]=f;save();tools()};
+$('#copy').onclick=async e=>{const b=e.currentTarget,t=`${SONGS[S.song].t}\n${A().yt}\n`+SEC.map((s,i)=>`${s} ${mm(at(i))}`).join('\n');try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch{msg(t)}setTimeout(()=>b.textContent='登録内容をコピー',1800)};
+const cut=()=>{if(bus)bus.gain.value=0};
+function playAt(i){audio();cut();bus=ac.createGain();bus.connect(out);pl.start(i);$('#play').textContent='一時停止'}
+function pause(){pl.stop();cut();au.pause();if(!A()||ready)$('#play').textContent='再生'}
+function frameA(){const t=au.currentTime;if(!loop||from!==null&&to!==null){let s=0;for(let i=0;i<6;i++)if(t>=at(i)-.02)s=i;if(s!==sec){sec=s;secs()}}
+const b=$$('#secs button')[sec],k=Math.max(0,Math.min(1,(t-at(sec))/(at(sec+1)-at(sec))));$('#head').style.left=b.offsetLeft+b.offsetWidth*k+'px';$('#pos').textContent=`${SEC[sec]}　${mm(t)}${au.duration?' / '+mm(at(6)):''}`;}
+function frame(){if(A())frameA();else frameD();if(mt.on){const a=mt.at();if(a&&a.i!==beat){beat=a.i;drawBeat()}}requestAnimationFrame(frame)}
+function frameD(){if(pl.on){const a=pl.at();if(a){pos=a.i+a.k;const s=Math.min(5,pos/32|0);if(!loop&&s!==sec){sec=s;secs()}}}
+$('#head').style.left=pos/TOT*100+'%';const b=Math.min(23,pos/8|0);if(b!==shown){shown=b;$('#now').textContent=`デモ演奏中のコード：${DEMO[b]}`;$('#demo').setAttribute('viewBox','0 0 140 90');$('#demo').innerHTML=dia(fr(DEMO[b]),'#fff1c9','#ffd23f')}}
+$('#secs').insertAdjacentHTML('beforeend',SEC.map((s,i)=>`<button data-i="${i}" aria-label="${s}から">${s}</button>`).join(''));
+const secs=()=>{$$('#secs button').forEach((b,i)=>b.classList.toggle('in',i===sec));tools()};
+$$('#secs button').forEach((b,i)=>b.onclick=()=>{sec=i;if(A()){from=to=null;secs();seek(at(i));return}pos=i*32;secs();if(pl.on)playAt(pos)});
+$('#play').onclick=()=>A()?au.paused?playA():pause():pl.on?pause():playAt(Math.floor(pos)%TOT);
+$('#loop').onclick=e=>{loop=!loop;e.currentTarget.setAttribute('aria-pressed',loop)};
+const showRate=r=>{$('#rate').value=r;$('#rateo').textContent=r+'%';$$('#rates button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==r))};
+const rate=r=>{S.rate=+r;au.playbackRate=S.rate/100;showRate(S.rate);save()};
+function drawRates(v){$('#rates').innerHTML=v.map(r=>`<button data-r="${r}">${r}%</button>`).join('');if(A()&&!v.includes(S.rate))S.rate=v.reduce((a,b)=>Math.abs(b-S.rate)<Math.abs(a-S.rate)?b:a,100);showRate(S.rate)}
+$('#rates').onclick=e=>{const b=e.target.closest('button');if(b)rate(b.dataset.r)};
+$('#rate').oninput=e=>rate(e.target.value);
+function list(){const n=Object.values(S.done).filter(Boolean).length;$('#count').textContent=n===34?'34曲すべて弾けました！':`弾けた曲 ${n} / 34`;
+$$('#filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.filt));
+$('#list').innerHTML=SONGS.map((s,i)=>S.filt==='todo'&&S.done[i]||S.filt==='done'&&!S.done[i]?'':`<li class="${i===S.song?'cur':''}"><button class="pick" data-i="${i}">${s.t}<small>『${s.f}』 p.${s.p}${s.a?'　動画あり':''}</small></button><button class="done" data-d="${i}" aria-pressed="${!!S.done[i]}">弾けた</button></li>`).join('')||'<li><p style="padding:12px 8px">まだありません。</p></li>'}
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){S.done[b.dataset.d]=!S.done[b.dataset.d];save();list()}else{song(+b.dataset.i,1);if(innerWidth<=760)$('#songs').scrollIntoView({block:'start'})}};
+$$('#filt button').forEach(b=>b.onclick=()=>{S.filt=b.dataset.f;save();list()});
+function song(i,h){pause();S.song=(i+34)%34;sec=0;pos=0;from=to=null;shown=-1;$('#play').disabled=false;secs();const s=SONGS[S.song];msg('');if(s.a)load();else{drawRates([50,70,85,100]);$('#play').textContent='再生'}$('#title').textContent=s.t;$('#film').textContent=`『${s.f}』より　本の${s.p}ページ`;save();list();if(h)history.replaceState(null,'','#song-'+(S.song+1))}
+$('#prev').onclick=()=>song(S.song-1,1);$('#next').onclick=()=>song(S.song+1,1);
+// ---- チューナー
+const NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];let stream,an,tid,last=0;
+function pegs(){$('#pegs').innerHTML=open().map((m,i)=>`<button data-i="${i}">第${4-i}弦<b>${NAMES[m%12]}</b>${['ソ','ド','ミ','ラ'][i]}</button>`).join('');$$('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.g))}
+$('#pegs').onclick=e=>{const b=e.target.closest('button');if(b)pluck(open()[b.dataset.i],0,out,.7)};
+$$('[data-g]').forEach(b=>b.onclick=()=>{S.g=b.dataset.g;save();pegs()});
+function pitch(d,sr){const W=1500,lo=sr/900|0,hi=Math.min(sr/120|0,d.length-W-1);let e=0;for(let i=0;i<W;i++)e+=d[i]*d[i];if(Math.sqrt(e/W)<.004)return 0;const r=[];let best=0,e2=0;for(let i=lo;i<lo+W;i++)e2+=d[i]*d[i];for(let L=lo;L<=hi;L++){let c=0;for(let i=0;i<W;i++)c+=d[i]*d[i+L];r[L]=2*c/(e+e2+1e-9);if(r[L]>best)best=r[L];e2+=d[L+W]**2-d[L]**2}if(best<.75)return 0;for(let L=lo+1;L<hi;L++)if(r[L]>best*.9&&r[L]>=r[L-1]&&r[L]>=r[L+1]){const a=r[L-1],b=r[L],c=r[L+1];return sr/(L+(a-c)/(2*(a-2*b+c)||1))}return 0}
+function hear(){const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);const f=pitch(d,ac.sampleRate);if(!f){if(Date.now()-last>2500){$('#say').textContent='弦を1本ずつ、ゆっくり鳴らしてください。'}return}last=Date.now();
+const m=69+12*Math.log2(f/440),o=open();let k=0;o.forEach((x,i)=>{if(Math.abs(x-m)<Math.abs(o[k]-m))k=i});const c=Math.round((m-o[k])*100),ok=Math.abs(c)<=5;
+$('#needle').style.left=50+Math.max(-48,Math.min(48,c))+'%';$('#big').textContent=NAMES[(Math.round(m)%12+12)%12];$('#say').textContent=`第${4-k}弦（${NAMES[o[k]%12]}）：`+(ok?'合っています。':c<0?`${-c}セント低いです。少し締めてください。`:`${c}セント高いです。少しゆるめてください。`);$$('#pegs button').forEach((b,i)=>b.classList.toggle('hit',i===k&&ok))}
+function micOff(){clearInterval(tid);stream?.getTracks().forEach(t=>t.stop());stream=null;$('#mic').textContent='マイクで合わせる'}
+$('#mic').onclick=async()=>{if(stream)return micOff();audio();try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});an=ac.createAnalyser();an.fftSize=4096;ac.createMediaStreamSource(stream).connect(an);$('#mic').textContent='マイクを止める';$('#say').textContent='弦を1本ずつ、ゆっくり鳴らしてください。';tid=setInterval(hear,90)}catch{stream=null;$('#say').textContent='マイクを使えませんでした。下の弦をタップすると基準音が鳴るので、耳で合わせられます。'}};
+// ---- コード辞典
+$('#roots').innerHTML=ROOTS.map((r,i)=>`<button data-i="${i}">${r}</button>`).join('');
+function grid(){$$('#roots button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.root));$('#grid').innerHTML=TYPES.map((t,i)=>{const r=ROOTS[S.root].split('/').map(x=>x+t[0]).join(' · '),f=CH[S.root][i];return`<button data-f="${f}"><b style="${r.length>12?'font-size:14px':''}">${r}</b><small>${t[1]}</small>${svg(f)}</button>`}).join('')}
+$('#roots').onclick=e=>{const b=e.target.closest('button');if(b){S.root=+b.dataset.i;save();grid()}};
+$('#grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#grid .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');strum(b.dataset.f)};
+// ---- メトロノーム＋コードチェンジ
+const PROGS=['なし','C G7','C F','C Am F G7','G Em C D7','Am Dm E7 Am'];let beat=-1,taps=[];
+const pr=()=>S.prog?PROGS[S.prog].split(' '):null;
+const mt=clock(()=>60/S.bpm,(i,t)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=i%S.beats?1000:1500;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(out);o.start(t);o.stop(t+.06);const p=pr();if(p&&i%S.beats===0)strum(fr(p[(i/S.beats)%p.length]),t);return i});
+function drawBeat(){$$('#dots i').forEach((d,i)=>d.classList.toggle('on',beat>=0&&i===beat%S.beats));const p=pr();$('#two').hidden=!p;if(p){const b=Math.max(0,beat)/S.beats|0;[0,1].forEach(k=>{const c=p[(b+k)%p.length];$('#c'+k).textContent=c;$('#d'+k).innerHTML=svg(fr(c))})}}
+const mstop=()=>{mt.stop();beat=-1;$('#mgo').textContent='スタート';drawBeat()};
+function bpm(v){S.bpm=Math.max(40,Math.min(200,Math.round(v)));$('#bpm').value=S.bpm;$('#bpmo').textContent=S.bpm;save()}
+function beats(){$('#dots').innerHTML='<i></i>'.repeat(S.beats);$$('[data-b]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===S.beats));$$('#progs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.prog));drawBeat()}
+$('#progs').innerHTML=PROGS.map(p=>`<button>${p.replaceAll(' ',' → ')}</button>`).join('');
+$$('#progs button').forEach((b,i)=>b.onclick=()=>{S.prog=i;save();beats()});
+$$('[data-b]').forEach(b=>b.onclick=()=>{mstop();S.beats=+b.dataset.b;save();beats()});
+$('#bpm').oninput=e=>bpm(e.target.value);$('#m1').onclick=()=>bpm(S.bpm-1);$('#p1').onclick=()=>bpm(S.bpm+1);
+$('#tap').onclick=()=>{const n=performance.now();if(n-taps.at(-1)>2000)taps=[];taps.push(n);taps=taps.slice(-5);if(taps.length>1)bpm(60000*(taps.length-1)/(n-taps[0]))};
+$('#mgo').onclick=()=>{if(mt.on)mstop();else{mt.start(0);$('#mgo').textContent='ストップ'}};
+// ---- 画面切り替え（#song-7 で曲へ直行＝曲別QR用）
+function view(v){pause();mstop();micOff();S.v=v;save();$$('.view').forEach(x=>x.hidden=x.id!==v);$$('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+$$('nav button').forEach(b=>b.onclick=()=>{view(b.dataset.v);history.replaceState(null,'','#'+b.dataset.v)});
+function route(){const h=location.hash.slice(1),m=h.match(/^song-(\d+)$/);if(m&&+m[1]>=1&&+m[1]<=34){view('songs');song(m[1]-1)}else view(['songs','tuner','chords','metro'].includes(h)?h:S.v)}
+addEventListener('hashchange',route);
+rate(S.rate);bpm(S.bpm);song(S.song);pegs();grid();beats();route();frame();
+}
+</script></body></html>
