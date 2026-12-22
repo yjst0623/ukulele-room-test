@@ -173,12 +173,13 @@ const ERR={2:'動画IDが正しくありません。',5:'この端末では再�
 function rates(){const v=(yp.getAvailablePlaybackRates?.()||[1]).filter(x=>x>=.5&&x<=1.25);drawRates(v.map(x=>Math.round(x*100)))}
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;ready=false;if(!V){V=document.createElement('video');V.controls=V.playsInline=true;$('#yt').replaceWith(V);
 V.onplay=V.onpause=()=>{if(A())$('#play').textContent=V.paused?'再生':'一時停止'};V.onloadedmetadata=()=>{ready=true;$('#play').disabled=false;$('#play').textContent='再生';V.playbackRate=S.rate/100;msg(`${V.dataset.n} を再生します。`);secs()};V.onerror=()=>msg('この動画は開けませんでした。mp4（H.264）の動画を選んでください。')}else URL.revokeObjectURL(V.src);V.dataset.n=f.name;V.src=URL.createObjectURL(f)};
-async function load(){const id=A().yt,s=S.song;ready=false;cued=true;hold=null;yst=-1;$('#play').disabled=true;$('#play').textContent='読み込み中';msg('');
+let seq=0;
+async function load(){const k=++seq,id=A().yt,s=S.song;ready=false;cued=true;hold=null;yst=-1;$('#play').disabled=true;$('#play').textContent='読み込み中';msg('');
 if(LOCAL){drawRates([50,75,100,125]);$('#pick').hidden=false;if(V){ready=true;$('#play').disabled=false;$('#play').textContent='再生';secs()}else $('#play').textContent='動画を選んでください';return}
-try{await ytApi()}catch{msg('YouTubeに接続できませんでした。');$('#play').textContent='再生できません';return}if(S.song!==s)return;
+try{await ytApi()}catch{msg('YouTubeに接続できませんでした。');$('#play').textContent='再生できません';return}if(k!==seq||S.song!==s)return;
 const on=()=>{ready=true;$('#play').disabled=false;$('#play').textContent='再生';rates();secs()};
-if(yp?.cueVideoById){yp.cueVideoById(id);on();return}
-yp=new YT.Player('yt',{videoId:id,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>{if(S.song===s)on()},
+if(yp){if(yp.cueVideoById){yp.cueVideoById(id);on()}return}
+yp=new YT.Player('yt',{videoId:id,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>{const a=A();if(a){if(a.yt!==id)yp.cueVideoById(a.yt);on()}},
 onStateChange:e=>{yst=e.data;if(yst===1){if(cued){cued=false;yp.setPlaybackRate(S.rate/100);rates()}secs()}if(A())$('#play').textContent=au.paused?'再生':'一時停止'},
 onPlaybackRateChange:e=>{if(!cued)showRate(Math.round(e.data*100))},onError:e=>{msg(ERR[e.data]||`再生できませんでした（エラー${e.data}）。`)}}})}
 function seek(t){au.currentTime=t}
@@ -187,7 +188,7 @@ setInterval(()=>{if(au.paused||!A())return;const r=range(),t=au.currentTime;if(r
 function tools(){const a=A();$('#real').hidden=!a;$('#note').hidden=!!a;$('.screen').hidden=!!a;$('#ytb').hidden=!a;$('#pick').hidden=!(a&&LOCAL);$('#pos').hidden=!a;$('#rate').hidden=!!a;$('#secs').style.gridTemplateColumns=a?SEC.map((_,i)=>`minmax(34px,${at(i+1)-at(i)}fr)`).join(' '):'';if(!a)return;$('#rng').textContent=from===null&&to===null?'弾きにくい所だけを、くり返せます。':to===null?`${mm(from)} から（終わりで「ここまで」を押してください）`:from===null?`${mm(to)} まで（始まりで「ここから」を押してください）`:`${mm(from)}〜${mm(to)} をくり返し中`;$('#fixo').textContent=`${SEC[sec]}：${mm(at(sec))}`}
 $('#from').onclick=()=>{from=au.currentTime;if(to!==null&&to<=from+.3)to=null;tools()};$('#to').onclick=()=>{const t=au.currentTime;if(from!==null&&t<=from+.3)return;to=t;tools()};$('#clr').onclick=()=>{from=to=null;tools()};
 $$('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n,f=Array.from({length:6},(_,i)=>at(i));if(n){f[sec]=Math.max(sec?f[sec-1]+.5:0,Math.min(at(sec+1)-.5,f[sec]+n));S.fix[S.song]=f}else delete S.fix[S.song];save();seek(at(sec));tools()});
-$('#mark').onclick=()=>{const t=Math.round(au.currentTime*10)/10,f=Array.from({length:6},(_,i)=>at(i));f[sec]=t;for(let i=sec+1;i<6;i++)f[i]=Math.max(f[i],f[i-1]+.5);for(let i=sec-1;i>=0;i--)f[i]=Math.max(0,Math.min(f[i],f[i+1]-.5));S.fix[S.song]=f;save();tools()};
+$('#mark').onclick=()=>{const t=Math.floor(au.currentTime*10)/10,f=Array.from({length:6},(_,i)=>at(i));f[sec]=t;for(let i=sec+1;i<6;i++)f[i]=Math.max(f[i],f[i-1]+.5);for(let i=sec-1;i>=0;i--)f[i]=Math.max(0,Math.min(f[i],f[i+1]-.5));S.fix[S.song]=f;save();tools()};
 $('#copy').onclick=async e=>{const b=e.currentTarget,t=`${SONGS[S.song].t}\n${A().yt}\n`+SEC.map((s,i)=>`${s} ${mm(at(i))}`).join('\n');try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch{msg(t)}setTimeout(()=>b.textContent='登録内容をコピー',1800)};
 const cut=()=>{if(bus)bus.gain.value=0};
 function playAt(i){audio();cut();bus=ac.createGain();bus.connect(out);pl.start(i);$('#play').textContent='一時停止'}
