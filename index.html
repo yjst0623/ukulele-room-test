@@ -192,8 +192,14 @@ Object.assign(S,self.claude?.hot?.data||{});self.claude?.hot?.snapshot?.(()=>S);
 S.g='hi';if(S.v==='tuner')S.v='songs';
 const save=()=>{try{localStorage.setItem('uku-room-yt',JSON.stringify(S))}catch{}};
 // ---- 音（弦をはじく音を計算で作る）
-let ac,out;const buf={};
-const audio=()=>{if(!ac){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.connect(ac.destination)}if(ac.state!=='running')ac.resume().catch(()=>{});return ac};
+let ac,out,dirty=false,still=0,seenC=0;let buf={};
+const audio=()=>{if(!ac){try{const n=navigator.audioSession;if(n){n.type='auto';n.type='playback'}}catch{}ac=new(window.AudioContext||webkitAudioContext)();still=0;seenC=0;out=ac.createGain();out.connect(ac.destination)}if(ac.state!=='running')ac.resume().catch(()=>{});return ac};
+// iPhoneはYouTubeや着信のあと音の出口を止めたままにするので、次に触れたとき作り直す
+function wake(){if(!ac)return;const busy=mt.on||pl.on;
+if(ac.state==='interrupted'||ac.state==='closed'||still>1||dirty&&!busy){if(busy){pl.stop();mstop()}const o=ac;ac=out=bus=null;buf={};dirty=false;try{o.close().catch(()=>{})}catch{}}}
+setInterval(()=>{if(ac){const c=ac.currentTime;still=c===seenC?still+1:0;seenC=c}},300);
+document.addEventListener('visibilitychange',()=>{if(ac)dirty=true});
+addEventListener('pointerdown',wake,true);addEventListener('click',()=>{wake();if(ac&&ac.state!=='running')ac.resume().catch(()=>{})},true);
 const open=()=>[S.g==='hi'?67:55,60,64,69];
 function pluck(m,t=0,to=out,v=.5){const a=audio();if(!buf[m]){const sr=a.sampleRate,f=440*2**((m-69)/12),P=sr/f-.5,N=Math.floor(P),fra=P-N,b=a.createBuffer(1,sr*1.8|0,sr),d=b.getChannelData(0);let y=0;for(let i=0;i<=N;i++){y=y*.45+(Math.random()*2-1)*.55;d[i]=y}for(let i=N+2;i<d.length;i++){const x=d[i-N]*(1-fra)+d[i-N-1]*fra,z=i-N-2>=0?d[i-N-1]*(1-fra)+d[i-N-2]*fra:x;d[i]=.9965*(x+z)/2}let k=0;for(const x of d)k=Math.max(k,Math.abs(x));for(let i=0;i<d.length;i++)d[i]*=Math.min(1,(d.length-i)/3000)/k;buf[m]=b}
 const s=a.createBufferSource(),g=a.createGain();s.buffer=buf[m];g.gain.value=v;s.connect(g).connect(to||out);s.start(Math.max(t,a.currentTime))}
@@ -236,7 +242,7 @@ try{await ytApi()}catch{msg('YouTubeに接続できませんでした。');$('#p
 const on=()=>{ready=true;$('#play').disabled=false;$('#play').textContent='再生';rates();secs()};
 if(yp){if(yp.cueVideoById){yp.cueVideoById(id);on()}return}
 yp=new YT.Player('yt',{videoId:id,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>{const a=A();if(a){if(a.yt!==id)yp.cueVideoById(a.yt);on()}},
-onStateChange:e=>{yst=e.data;if(yst===1){if(cued){cued=false;yp.setPlaybackRate(S.rate/100);rates()}secs()}if(A())$('#play').textContent=au.paused?'再生':'一時停止'},
+onStateChange:e=>{yst=e.data;if(ac)dirty=true;if(yst===1){if(cued){cued=false;yp.setPlaybackRate(S.rate/100);rates()}secs()}if(A())$('#play').textContent=au.paused?'再生':'一時停止'},
 onPlaybackRateChange:e=>{if(!cued)showRate(Math.round(e.data*100))},onError:e=>{msg(ERR[e.data]||`再生できませんでした（エラー${e.data}）。`)}}})}
 function seek(t){au.currentTime=t}
 async function playA(){au.playbackRate=S.rate/100;const r=range();if(r&&(au.currentTime<r[0]-.3||au.currentTime>=r[1]))seek(r[0]);else if(au.duration&&au.currentTime>=at(SEC.length)-.4)seek(at(sec));au.play()}
