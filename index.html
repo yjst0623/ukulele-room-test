@@ -109,8 +109,8 @@ const SONGS=`風の谷のナウシカ|風の谷のナウシカ,遠い日々,鳥�
 借りぐらしのアリエッティ|Arrietty's Song
 風立ちぬ|ひこうき雲`.split('\n').flatMap(l=>{const[f,t]=l.split('|');return t.split(',').map(t=>({f,t}))}).map((s,i)=>({...s,p:8+i*2}));
 // YouTube動画つきの曲。yt＝動画ID、sec＝区間の開始秒6つ（空なら等分の仮位置）
-SONGS.find(s=>s.t==='人生のメリーゴーランド').a={yt:'UnIOhyRsnoo',sec:null};
-SONGS[0].a={yt:'Agiq6uPJWzw',sec:[0.9,13.5,37.6,60.85,83.5,111.15]};
+'Agiq6uPJWzw wJ_edAiJlAc fd6bndOj2U4 jJNXr7sj6jI 62L2faVqPao c4Kj2Qfe3so MVTeMOdjGG4 YBfIdWIHsFU WMRmaGyp_F8 NDyigWsVI_E 1pQMjTsVJDw EBQL31l8R98 lcRk1zstVOc fyqkVmqrIZ0 PchDwpWqI1k FAYMLRjVPMI suYwv5SiPb8 vxfGLf9Nz1U 6PMx-0YnzWk KQng9jBf4Xs RvuRIH8318c hFAqPFW3lV4 jhDmjvmMNDM 4KoYAoBH3bw f792CSbEzxA VQtpxX7RGi8 TGXtOMJKshs JZdWUhh7_WI Yi84LZ-Uf9M OkLY5Oh4VvM BYNqBVEUnWM 4WpxnCd5fXA zEYxf7o_RnY'.split(' ').forEach((yt,i)=>SONGS[i].a={yt,sec:null});
+SONGS[0].a.sec=[0.9,13.5,37.6,60.85,83.5,111.15];
 // 巻末「弾き語り用 歌詞＆コード」で使うコード（本のページ：コードを出てくる順に）
 `風の谷のナウシカ|76|Cm Am F G7 C E7 C7 Dm
 君をのせて|76|Am Em F C Dm B7 E7 G A
