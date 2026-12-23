@@ -46,6 +46,7 @@ main{padding-block:10px 24px}
 .play{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px}.play button{min-height:56px;padding:0}.play .go{font-size:19px;font-weight:900}.play svg{width:22px;height:22px;fill:currentColor;display:block;margin:auto}
 .opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;margin-top:14px}.opt b{font-size:14px}.opt #rate{grid-column:1/-1}
 #sing{margin-top:16px;border-top:1.5px solid var(--line);padding-top:14px}#sc{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}#sc button{border:2px solid transparent;border-radius:16px;background:#fff9d2;padding:7px 6px 3px;line-height:1.2;font-weight:900;font-size:17px}#sc button.on{border-color:var(--org)}#sc svg{display:block;width:100%;margin-top:2px}#sc text{font-size:17px;transform:translateY(4px)}
+#skey{margin-top:8px;padding:8px 12px;border-radius:12px;background:#fde4e5;font-size:14px;font-weight:700}
 #rng{margin-top:8px;color:#5a6f9f}details{margin-top:14px;border-top:1.5px solid var(--line);padding-top:10px;font-size:14px}summary{cursor:pointer;color:#5a6f9f;min-height:32px}
 .book{background:var(--sky)}.book h2{color:#fff;font-size:27px;text-shadow:0 1px 5px #1b6fa6aa}.book .seg{background:#ffffff59;margin:10px 0 4px}.meter{height:10px;border-radius:9px;background:#ffffff73;margin:6px 0;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#fff36b;border-radius:9px;transition:width .3s}
 #list{list-style:none;padding:0;max-height:600px;overflow:auto}#list .film{display:block;font-weight:900;font-size:14px;padding:14px 8px 3px}
@@ -64,7 +65,7 @@ main{padding-block:10px 24px}
 <div class="play"><button id="prev" aria-label="前の曲"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button class="go" id="play">再生</button><button id="next" aria-label="次の曲"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div>
 <div class="opt"><b>速さ<output id="rateo" hidden></output></b><div class="seg" id="rates"></div><input id="rate" type="range" min="50" max="125" step="5" aria-label="速さ"></div>
 <div id="real"><div class="opt"><b>くり返し</b><div class="seg"><button id="from">ここから</button><button id="to">ここまで</button><button id="clr">解除</button></div></div><p class="small" id="rng"></p>
-</div><div id="sing" hidden><h3>弾き語りで使うコード</h3><p class="small">歌詞は本の<span id="singp"></span>ページ。図はタップで音が出ます。</p><div id="sc"></div></div><div id="reg"><details><summary>編集部用：区間の位置を登録する</summary><div class="row"><button class="go" id="mark">いまの位置を、この区間の頭にする</button><button id="copy">登録内容をコピー</button></div><div class="row" style="margin:8px 0"><b id="fixo"></b><button data-n="-.1">−0.1秒</button><button data-n=".1">＋0.1秒</button><button data-n="0">全部を仮の位置に戻す</button></div><p>区間名を選び、動画をその頭まで進めて、赤いボタンを押します。登録するまでは6等分の仮の位置です。</p></details></div></div>
+</div><div id="sing" hidden><h3>弾き語りで使うコード</h3><p class="small">歌詞は本の<span id="singp"></span>ページ。図はタップで音が出ます。</p><p id="skey">模範演奏とはキーが違います。いっしょに鳴らすと音が合いません。</p><div id="sc"></div></div><div id="reg"><details><summary>編集部用：区間の位置を登録する</summary><div class="row"><button class="go" id="mark">いまの位置を、この区間の頭にする</button><button id="copy">登録内容をコピー</button></div><div class="row" style="margin:8px 0"><b id="fixo"></b><button data-n="-.1">−0.1秒</button><button data-n=".1">＋0.1秒</button><button data-n="0">全部を仮の位置に戻す</button></div><p>区間名を選び、動画をその頭まで進めて、赤いボタンを押します。登録するまでは6等分の仮の位置です。</p></details></div></div>
 <div class="card book"><h2>収載曲</h2><p id="count"></p><div class="meter"><i id="bar"></i></div><div class="seg" id="filt"><button data-f="all">すべて</button><button data-f="todo">これから</button><button data-f="done">弾けた</button></div><ul id="list"></ul></div>
 </section>
 <style>
@@ -127,6 +128,8 @@ SONGS.find(s=>s.t==='人生のメリーゴーランド').a={yt:'UnIOhyRsnoo',sec
 フジモトのテーマ|84|Gm Cm A7 D7 G7 Cm7 F7 B♭ Am7(♭5)
 崖の上のポニョ|84|F B♭ C7 Dm G7 Gm7 Gm7(♭5) C C♯dim B♭m A7 Am Csus4
 Arrietty's Song|85|Gm F E♭ Cm B♭ A♭ Fm Dm`.split('\n').forEach(l=>{const[t,p,c]=l.split('|');SONGS.find(s=>s.t===t).c={p,c:c.split(' ')}});
+// ソロ譜（模範演奏）と弾き語り譜でキーが違う曲
+"風の谷のナウシカ,さんぽ,となりのトトロ,やさしさに包まれたなら,もののけ姫,風になる,世界の約束,Arrietty's Song".split(',').forEach(t=>SONGS.find(s=>s.t===t).c.k=1);
 const SEC=['Intro','A','B','C','D','E'];
 // ---- コード表 168種（第4弦→第1弦のフレット）
 const ROOTS=['C','C♯/D♭','D','D♯/E♭','E','F','F♯/G♭','G','G♯/A♭','A','A♯/B♭','B'];
@@ -228,7 +231,7 @@ $$('#filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.filt
 $('#list').innerHTML=SONGS.map((s,i)=>S.filt==='todo'&&S.done[i]||S.filt==='done'&&!S.done[i]?'':(fl===s.f?'':`<li class="film">「${fl=s.f}」より</li>`)+`<li class="${i===S.song?'cur':''}"><button class="pick" data-i="${i}"><i>${i+1}</i><span>${s.t}${s.a?'<em>動画</em>':''}${s.c?'<em class="k">コード</em>':''}</span><small>p.${s.p}</small></button><button class="done" data-d="${i}" aria-label="${s.t}を弾けた" aria-pressed="${!!S.done[i]}"><svg viewBox="0 0 28 28"><path d="M8 14.500l4 4 8-9"/></svg></button></li>`).join('')||'<li><p style="padding:12px 8px">まだありません。</p></li>'}
 $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){S.done[b.dataset.d]=!S.done[b.dataset.d];save();list()}else{song(+b.dataset.i,1);if(innerWidth<=760)$('#songs').scrollIntoView({block:'start'})}};
 $$('#filt button').forEach(b=>b.onclick=()=>{S.filt=b.dataset.f;save();list()});
-function song(i,h){pause();S.song=(i+34)%34;sec=0;pos=0;from=to=null;shown=-1;$('#play').disabled=false;secs();const s=SONGS[S.song];msg('');if(s.a)load();else{drawRates([50,70,85,100]);$('#play').textContent='再生'}$('#title').textContent=s.t;$('#sing').hidden=!s.c;if(s.c){$('#singp').textContent=s.c.p;$('#sc').innerHTML=s.c.c.map(n=>`<button data-f="${fr(n)}">${n}${svg(fr(n))}</button>`).join('')}$('#film').textContent=`『${s.f}』より　本の${s.p}ページ`;save();list();if(h)history.replaceState(null,'','#song-'+(S.song+1))}
+function song(i,h){pause();S.song=(i+34)%34;sec=0;pos=0;from=to=null;shown=-1;$('#play').disabled=false;secs();const s=SONGS[S.song];msg('');if(s.a)load();else{drawRates([50,70,85,100]);$('#play').textContent='再生'}$('#title').textContent=s.t;$('#sing').hidden=!s.c;if(s.c){$('#singp').textContent=s.c.p;$('#skey').hidden=!s.c.k;$('#sc').innerHTML=s.c.c.map(n=>`<button data-f="${fr(n)}">${n}${svg(fr(n))}</button>`).join('')}$('#film').textContent=`『${s.f}』より　本の${s.p}ページ`;save();list();if(h)history.replaceState(null,'','#song-'+(S.song+1))}
 $('#prev').onclick=()=>song(S.song-1,1);$('#next').onclick=()=>song(S.song+1,1);
 // ---- コード辞典
 $('#sc').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#sc .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');strum(b.dataset.f)};
