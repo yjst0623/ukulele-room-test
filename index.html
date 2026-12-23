@@ -96,13 +96,13 @@ main{padding-block:10px 24px}
 <div id="dots"></div><button class="go" id="mgo" style="width:100%;min-height:56px;font-size:19px;margin:0 0 12px">スタート</button>
 <p style="text-align:center"><span id="bpmo"></span> BPM</p>
 <div class="tempo"><button id="m1">−1</button><input id="bpm" type="range" min="40" max="200" aria-label="テンポ"><button id="p1">＋1</button></div>
-<div class="row"><div class="seg" style="flex:1"><button data-b="3">3拍子</button><button data-b="4">4拍子</button></div><button id="tap">タップで測る</button></div><p class="small mute" style="margin-top:12px">音が出ないときは消音モードを解除してください。</p></div></section>
+<div class="row"><div class="seg" style="flex:1"><button data-b="3">3拍子</button><button data-b="4">4拍子</button></div><button id="tap">タップで測る</button></div><p class="small" id="taph" role="status"></p><p class="small mute" style="margin-top:12px">音が出ないときは消音モードを解除してください。</p></div></section>
 <style>
 /* 読みやすさ：説明文と曲名は16px以上、補足は14px。選択中は色だけでなく枠でも示す */
 .small{font-size:16px;line-height:1.5}#film,#pg{font-size:14px}#pos,.opt b,details{font-size:16px}nav button,#grid small,#from small,#to small{font-size:14px}
 .book h2{color:var(--ink);text-shadow:none}#list .film{font-size:16px}#list .pick{font-size:17px}#list .pick i,#list .pick small,#list em{font-size:14px}.sc button,#progs button{font-size:18px}
 .seg button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--hot)}#roots button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ink)}.time button.in{box-shadow:inset 0 0 0 2.5px var(--ink)}
-.pgrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 6px}#tosing{font-size:15px;padding:4px 8px;background:#fff36b;border-color:var(--ink)}#sing,#cslot{scroll-margin-top:12px}#cslot{margin-top:18px;border-top:1.5px solid var(--line);padding-top:14px}#todrill{margin-top:8px;background:#fff36b;border-color:var(--ink)}#chords .mute{display:none}#drill{max-width:604px}.picking #bookh{font-size:17px}
+.pgrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 6px}#tosing{font-size:15px;padding:4px 8px;background:#fff36b;border-color:var(--ink)}#sing,#cslot{scroll-margin-top:12px}#cslot{margin-top:18px;border-top:1.5px solid var(--line);padding-top:14px}#todrill{margin-top:8px;background:#fff36b;border-color:var(--ink)}#chords .mute{display:none}#drill{max-width:604px}#tap{min-width:128px;min-height:52px;touch-action:manipulation;-webkit-user-select:none;user-select:none}#tap.on{background:#fff36b;border:3px solid var(--org);padding:4px 12px}#tap.hit{animation:hit .28s ease-out}@keyframes hit{0%{background:var(--org);transform:scale(.93);box-shadow:0 0 0 0 #fa9f19cc}100%{background:#fff36b;transform:none;box-shadow:0 0 0 16px #fa9f1900}}#tap.ok{background:var(--ink);color:#fff;border-color:var(--ink)}#taph{margin-top:8px;min-height:48px}.picking #bookh{font-size:17px}
 .sp{grid-template-columns:minmax(0,1fr);gap:6px}
 .two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.two>div{border:4px solid transparent;padding:10px 12px}.two>div:last-child{align-self:end}.two span:first-child{font-weight:700}#c0{font-size:46px;line-height:1.15}#c1{font-size:28px;line-height:1.2}
 .two.now>div:first-child{border-color:var(--org)}.two.soon>div:last-child{border-color:var(--ink);background:#ffd9a0}
@@ -347,7 +347,13 @@ $$('[data-m]').forEach(b=>b.onclick=()=>{mstop();S.mode=b.dataset.m;save();beats
 $('#progs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(MD()==='common')S.prog=+b.dataset.p;else S.pair=+b.dataset.p;save();beats()};
 $$('[data-b]').forEach(b=>b.onclick=()=>{mstop();S.beats=+b.dataset.b;save();beats()});
 $('#bpm').oninput=e=>bpm(e.target.value);$('#m1').onclick=()=>bpm(S.bpm-1);$('#p1').onclick=()=>bpm(S.bpm+1);
-$('#tap').onclick=()=>{const n=performance.now();if(n-taps.at(-1)>2000)taps=[];taps.push(n);taps=taps.slice(-5);if(taps.length>1)bpm(60000*(taps.length-1)/(n-taps[0]))};
+// タップで測る：押すたびに光り、2秒止まると決定
+let tapT,tapN=0;const TAPH='曲に合わせてボタンを4回ほど続けて押すと、テンポを測れます。';
+const tapView=(c,b,h)=>{const e=$('#tap');e.classList.toggle('on',c==='on');e.classList.toggle('ok',c==='ok');e.textContent=b;$('#taph').textContent=h};tapView('','タップで測る',TAPH);
+$('#tap').onclick=()=>{const n=performance.now(),e=$('#tap');if(!(n-taps.at(-1)<=2000)){taps=[];tapN=0}taps.push(n);taps=taps.slice(-5);tapN++;if(taps.length>1)bpm(60000*(taps.length-1)/(n-taps[0]));
+tapView('on',tapN<2?'測定中…':`測定中 ${S.bpm}`,tapN<4?`測っています（${tapN}回目）。同じ速さで続けて押してください。`:`測っています（${tapN}回目）。手を止めると決まります。`);
+e.classList.remove('hit');e.getBoundingClientRect();e.classList.add('hit');clearTimeout(tapT);
+tapT=setTimeout(()=>{e.classList.remove('hit');const k=tapN>1;tapView(k?'ok':'',k?`✓ ${S.bpm}に決定`:'タップで測る',k?`テンポを${S.bpm}に設定しました。`:'1回では測れません。続けて押してください。');tapT=setTimeout(()=>tapView('','タップで測る',TAPH),3000)},2000)};
 $('#mgo').onclick=()=>{if(mt.on)mstop();else{mt.start(0);$('#mgo').textContent='ストップ'}};
 // ---- 画面切り替え（#song-7 で曲へ直行）
 function view(v){pause();mstop();S.v=v;save();$$('.view').forEach(x=>x.hidden=x.id!==v);$$('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(v!=='songs'){$(v==='chords'?'#cslot':'#metro').append($('#drill'));sync()}}
